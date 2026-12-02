@@ -1,5 +1,50 @@
 {
   "url": "https://livetrack.garmin.com/session/198c84a7-67d9-8e27-8f9a-2b9f37418600/token/6D18268B13CA1B27E482A659F34855A8",
-  "latest": null,
-  "trail": []
+  "latest": {
+    "lat": 28.969164351001382,
+    "lng": 80.18430171534419,
+    "accuracy": null,
+    "speed": 0,
+    "heartRate": 86,
+    "distanceMeters": null,
+    "timestamp": 1796193300000
+  },
+  "trail": [
+    {
+      "lat": 28.969289241358638,
+      "lng": 80.18433490768075,
+      "accuracy": null,
+      "speed": 0.23,
+      "heartRate": 91,
+      "distanceMeters": null,
+      "timestamp": 1796193280000
+    },
+    {
+      "lat": 28.969325618818402,
+      "lng": 80.18410004675388,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 87,
+      "distanceMeters": null,
+      "timestamp": 1796193270000
+    },
+    {
+      "lat": 28.969149850308895,
+      "lng": 80.18447480164468,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 86,
+      "distanceMeters": null,
+      "timestamp": 1796193310000
+    },
+    {
+      "lat": 28.969164351001382,
+      "lng": 80.18430171534419,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 86,
+      "distanceMeters": null,
+      "timestamp": 1796193300000
+    }
+  ]
 }
