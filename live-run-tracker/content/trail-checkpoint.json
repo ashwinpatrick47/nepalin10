@@ -1,13 +1,13 @@
 {
   "url": "https://livetrack.garmin.com/session/198c84a7-67d9-8e27-8f9a-2b9f37418600/token/6D18268B13CA1B27E482A659F34855A8",
   "latest": {
-    "lat": 28.967235926538706,
-    "lng": 80.1851160172373,
+    "lat": 28.968870313838124,
+    "lng": 80.18131641671062,
     "accuracy": null,
-    "speed": 8.8,
-    "heartRate": 67,
+    "speed": 0,
+    "heartRate": 62,
     "distanceMeters": null,
-    "timestamp": 1796193610000
+    "timestamp": 1796194891000
   },
   "trail": [
     {
@@ -225,6 +225,132 @@
       "heartRate": 67,
       "distanceMeters": null,
       "timestamp": 1796193610000
+    },
+    {
+      "lat": 28.96887836046517,
+      "lng": 80.18127400428057,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 72,
+      "distanceMeters": null,
+      "timestamp": 1796194690000
+    },
+    {
+      "lat": 28.96884659305215,
+      "lng": 80.18121114000678,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 72,
+      "distanceMeters": null,
+      "timestamp": 1796194680000
+    },
+    {
+      "lat": 28.968891436234117,
+      "lng": 80.18129110336304,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 63,
+      "distanceMeters": null,
+      "timestamp": 1796194780000
+    },
+    {
+      "lat": 28.968882467597723,
+      "lng": 80.18129236064851,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 63,
+      "distanceMeters": null,
+      "timestamp": 1796194770000
+    },
+    {
+      "lat": 28.968884898349643,
+      "lng": 80.18126076087356,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 68,
+      "distanceMeters": null,
+      "timestamp": 1796194760000
+    },
+    {
+      "lat": 28.96888573653996,
+      "lng": 80.18132873810828,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 68,
+      "distanceMeters": null,
+      "timestamp": 1796194790000
+    },
+    {
+      "lat": 28.96888179704547,
+      "lng": 80.1813848130405,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 62,
+      "distanceMeters": null,
+      "timestamp": 1796194800000
+    },
+    {
+      "lat": 28.968868386000395,
+      "lng": 80.18141306005418,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 65,
+      "distanceMeters": null,
+      "timestamp": 1796194810000
+    },
+    {
+      "lat": 28.96886318922043,
+      "lng": 80.18134935759008,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 64,
+      "distanceMeters": null,
+      "timestamp": 1796194820000
+    },
+    {
+      "lat": 28.96886176429689,
+      "lng": 80.18131641671062,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 66,
+      "distanceMeters": null,
+      "timestamp": 1796194840000
+    },
+    {
+      "lat": 28.968871738761663,
+      "lng": 80.18139210529625,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 64,
+      "distanceMeters": null,
+      "timestamp": 1796194830000
+    },
+    {
+      "lat": 28.968870313838124,
+      "lng": 80.18131641671062,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 62,
+      "distanceMeters": null,
+      "timestamp": 1796194881000
+    },
+    {
+      "lat": 28.968863608315587,
+      "lng": 80.18136385828257,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 64,
+      "distanceMeters": null,
+      "timestamp": 1796194870000
+    },
+    {
+      "lat": 28.968870313838124,
+      "lng": 80.18131641671062,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 62,
+      "distanceMeters": null,
+      "timestamp": 1796194891000
     }
   ]
 }
