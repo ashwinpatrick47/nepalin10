@@ -20,7 +20,10 @@ const QUICK_LINKS: readonly { label: string; href: string }[] = [
   { label: "Foundation", href: "#foundation" },
   { label: "Our Partners", href: "#partners" },
   { label: "Documentary", href: "#documentary" },
-  { label: "Creator of the website", href:"https://www.linkedin.com/in/ashwinpatrick/"}
+  { label: "Creator of the website", href:"https://www.linkedin.com/in/ashwinpatrick/"},
+  // Previously lived alone in the bottom credit row, where it read as an
+  // orphaned, disconnected link rather than part of the site's navigation.
+  { label: "Privacy Policy", href: "/privacy" },
 ];
 
 const SOCIAL_LINKS: readonly { label: string; href: string }[] = [
@@ -152,7 +155,6 @@ export default function Footer() {
 
       <div className="site-footer-bottom">
         <span>&copy; 2026 Nepal in 10 · An Ebb&Flo project</span>
-        <a href="/privacy">Privacy Policy</a>
       </div>
 
       <div className="site-footer-wordmark" aria-hidden="true">
