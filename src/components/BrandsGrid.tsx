@@ -3,18 +3,14 @@
 import { CinematicTextReveal } from "@/components/CinematicImageScroll";
 import TextStagger from "@/components/TextStagger";
 
-// Layout modelled on norda.framer.website's "Our Partners" section: a
-// large heading + supporting line above a grid of bracket-framed tiles,
-// rather than a quiet single row under a small kicker.
-//
-// Each mark renders as a flat silhouette via CSS mask-image (background:
-// currentColor, masked by the logo's own alpha channel) rather than the
-// image itself — grey at rest, the site's pink (#ff0052) on hover. That
-// sidesteps the mixed-source problem entirely: Green Street's cream/white
-// mark, zuum's black text, the Amacx/Chasing Chai/Grens glow-PNGs — none
-// of that original colour matters once it's just an alpha
-// mask, so no per-logo invert/mute special-casing is needed.
-// Nine sponsors — 4 per row (see .brands-row in globals.css).
+// Editorial credits-list layout, full-bleed — replaced the earlier
+// norda.framer.website-style grid of bracket-framed logo tiles after it
+// read as too plain. Logo rendering is back to the original flat
+// silhouette via CSS mask-image (background: currentColor, masked by the
+// logo's own alpha channel) — grey at rest, the site's pink on hover —
+// rather than the real-colour chip that briefly replaced it, so Green
+// Street's cream/white mark, zuum's black text and the Amacx/Chasing
+// Chai/Grens glow-PNGs all read the same regardless of source colour.
 const SPONSORS: readonly { name: string; src: string }[] = [
   { name: "Plasmaide", src: "/images/logo/brands/plasmaide.svg" },
   { name: "Chasing Chai", src: "/images/logo/brands/chaisingchai.png" },
@@ -48,12 +44,17 @@ export default function BrandsGrid() {
         </CinematicTextReveal>
       </div>
 
-      <div className="brands-row">
-        {SPONSORS.map((sponsor) => (
-          <div key={sponsor.name} className="brand-tile" aria-label={sponsor.name}>
-            <div className="brand-logo">
+      <div>
+        {SPONSORS.map((sponsor, i) => (
+          <div key={sponsor.name} className="brands-row">
+            <span className="brands-idx" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <p className="brands-name">{sponsor.name}</p>
+            {/* Logo marks commented out per explicit request — name-only
+                rows for now. sponsor.src is still there, unused, so this
+                is a one-line uncomment away from coming back.
+            <div className="brands-logo" aria-label={sponsor.name}>
               <span
-                className="brand-logo-mask"
+                className="brands-logo-mask"
                 style={{
                   // Quoted: an unquoted CSS url() breaks on literal spaces in
                   // the path (e.g. a logo file saved with spaces in its
@@ -64,6 +65,7 @@ export default function BrandsGrid() {
                 }}
               />
             </div>
+            */}
           </div>
         ))}
       </div>
