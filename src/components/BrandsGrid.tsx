@@ -16,7 +16,7 @@ const SPONSORS: readonly { name: string; src: string }[] = [
   { name: "Chasing Chai", src: "/images/logo/brands/chaisingchai.png" },
   { name: "Amacx", src: "/images/logo/brands/amacx.png" },
   { name: "Grens", src: "/images/logo/brands/grns.png" },
-  { name: "Zuum", src: "/images/logo/brands/zuum.svg" },
+  { name: "Züüm", src: "/images/logo/brands/zuum.svg" },
   { name: "Green Street", src: "/images/logo/brands/greenstreet.webp" },
   { name: "Mount to Coast", src: "/images/logo/brands/mount-to-coast.png" },
   // project-transcend.png is a silhouette PNG derived from the original
