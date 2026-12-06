@@ -11,6 +11,13 @@ import {
 import MapLabels from "./terrain/MapLabels";
 import TextStagger from "@/components/TextStagger";
 import { CinematicTextReveal } from "@/components/CinematicImageScroll";
+// import AnimatedStats from "@/components/AnimatedStats"; // parked — see where it's rendered below
+
+// const journeyStats = [
+//   { number: "10", label: "Days on foot" },
+//   { number: "1027", label: "Kilometres distance" },
+//   { number: "01", label: "Path through highway" },
+// ] as const;
 
 export default function WhyNepalNote() {
   const mediaRef = useRef<HTMLDivElement>(null);
@@ -70,7 +77,7 @@ export default function WhyNepalNote() {
             label pair above the big statement, same rhythm as the Fuel
             reference's "(01) / (About Us)" row above its own headline. */}
         <div className="why-nepal-bio-kicker" aria-hidden="true">
-          
+
         </div>
 
         <TextStagger
@@ -118,6 +125,8 @@ export default function WhyNepalNote() {
             </div>
           </div>
         </div>
+
+        {/* <AnimatedStats stats={journeyStats} /> */}
       </div>
 
       {/* Plain div, not CinematicTextReveal — static on load, no fade-in. */}
@@ -135,7 +144,7 @@ export default function WhyNepalNote() {
           fully off to the left (once, on first scroll into view) to reveal
           the flag and the copy together, rather than the image and text
           separately fading/sliding in on their own. */}
-      <div className="why-nepal">
+      <div className="why-nepal" id="why-nepal">
       <section ref={mediaRef} className="why-nepal-stage">
       <div className="why-nepal-media">
         <motion.div className="why-nepal-media-inner" style={{ y: imageY }}>

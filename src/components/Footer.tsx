@@ -31,9 +31,30 @@ const SOCIAL_LINKS: readonly { label: string; href: string }[] = [
   { label: "Track me", href: TRACKER_URL },
 ];
 
+// Already publicly disclosed on /privacy, so reusing it here isn't
+// exposing anything new — just giving it the direct, front-door placement
+// framer.com/marketplace's "Fuel Studio" footer reference showed (big
+// line, giant email, small underlined link), in place of the old
+// ContactUs.tsx form section — dropped per explicit request in favor of a
+// plain mailto, rather than keeping the structured form.
+const CONTACT_EMAIL = "ebbnfloadmin@gmail.com";
+
 export default function Footer() {
   return (
     <footer className="site-footer">
+      <div className="site-footer-contact">
+        <span className="site-footer-contact-kicker">Let&rsquo;s work together</span>
+        <a className="site-footer-contact-email" href={`mailto:${CONTACT_EMAIL}`}>
+          {CONTACT_EMAIL}
+        </a>
+        <a className="site-footer-contact-link" href={`mailto:${CONTACT_EMAIL}`}>
+          Contact now
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </a>
+      </div>
+
       <div className="site-footer-top">
         <div className="site-footer-brand">
           <div className="site-footer-brand-marks">

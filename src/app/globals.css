@@ -81,6 +81,68 @@ a { color:inherit; text-decoration:none; }
 }
 .site-header a { font-size:11px; font-weight:700; letter-spacing:.3em; }.site-header a i { display:inline-block; width:22px; height:1px; margin:0 8px 3px; background:currentColor; }
 
+/* Floating pill nav — matches the real DynamicIslandNav's own spec (read
+   from its compiled source: addPropertyControls, its spring formulas, its
+   compaction/dwell timings), not a guess from a screenshot: the stub at
+   framer.com/m/DynamicIslandNav-hskTZL.js@... only re-exports that module,
+   which itself only runs inside Framer's own runtime (imports
+   addPropertyControls/ControlType from the `framer` package), so there's
+   no way to load its compiled bundle here. Colors are the site's own
+   (pink active/highlight) rather than the component's default white-on-
+   dark theme. Sits above everything except the preloader (z-index:100) so
+   it never fights that intro overlay. */
+.floating-nav { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:60; }
+.floating-nav-pill { position:relative; display:flex; align-items:center; gap:2px; padding:6px; border-radius:999px; background:rgba(16,16,19,.9); backdrop-filter:blur(20px) saturate(170%); -webkit-backdrop-filter:blur(20px) saturate(170%); border:1px solid rgba(255,255,255,.08); box-shadow:0 14px 34px -12px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.18); }
+.floating-nav-logo { display:flex; align-items:center; justify-content:center; height:40px; padding:0 8px 0 10px; flex:0 0 auto; }
+.floating-nav-logo-img { height:24px; width:auto; max-width:160px; object-fit:contain; display:block; }
+.floating-nav-divider { width:1px; height:22px; background:rgba(255,255,255,.12); flex:0 0 auto; }
+.floating-nav-row { position:relative; display:flex; align-items:center; }
+/* No background highlight box behind the active item — just its text
+   turned pink (below). A translucent pink box there read as an
+   unexplained smear while scrolling, especially mid-collapse. */
+.floating-nav-item { position:relative; z-index:1; display:flex; align-items:center; max-width:140px; padding:9px 13px; border-radius:999px; font-size:13px; font-weight:600; letter-spacing:.01em; color:rgba(255,255,255,.56); text-decoration:none; white-space:nowrap; overflow:hidden; transition:color .24s ease, padding .3s cubic-bezier(.3,.7,.4,1), max-width .3s cubic-bezier(.3,.7,.4,1), opacity .25s ease; }
+.floating-nav-item:hover { color:#f2f3ef; }
+.floating-nav-item.is-active { color:#ff0052; }
+/* Compact mode (scrolled past the threshold) collapses each OTHER item
+   down to nothing — icon included, not just its label — which is what
+   actually reads as the pill compressing; only hiding labels did nothing
+   visible since inactive labels were already icon-only by default. */
+.floating-nav-item.is-folded { max-width:0; padding-left:0; padding-right:0; opacity:0; pointer-events:none; }
+.floating-nav-icon-svg { width:16px; height:16px; flex:0 0 auto; display:block; transition:transform .3s cubic-bezier(.3,.7,.4,1); }
+.floating-nav-item:active .floating-nav-icon-svg { transform:scale(.88); }
+/* Active item's label stays on; others fold to icon-only and only unfold
+   on hover, after the real module's own ~140ms dwell — that delay applies
+   to the label REopening, not closing, which is why it's set on the
+   :hover rule rather than the base one. */
+.floating-nav-item .floating-nav-label { display:inline-block; max-width:0; margin-left:0; opacity:0; overflow:hidden; transition:max-width .3s cubic-bezier(.25,1,.5,1), opacity .2s ease, margin-left .3s cubic-bezier(.25,1,.5,1); }
+.floating-nav-item:hover .floating-nav-label { max-width:140px; margin-left:8px; opacity:1; transition-delay:.14s; }
+.floating-nav-item.label-visible .floating-nav-label { max-width:140px; margin-left:8px; opacity:1; }
+.floating-nav-track { display:flex; align-items:center; gap:8px; padding:9px 18px; border-radius:999px; background:#ff0052; color:#fff; font-size:13px; font-weight:700; letter-spacing:.02em; text-decoration:none; white-space:nowrap; transition:filter .25s ease; }
+.floating-nav-track:hover { filter:brightness(1.1); }
+.floating-nav-track.is-disabled { background:rgba(255,255,255,.08); color:rgba(242,243,239,.4); cursor:default; }
+.floating-nav-track .floating-nav-icon-svg { width:15px; height:15px; }
+.floating-nav-track-dot { width:7px; height:7px; border-radius:50%; background:#fff; animation:floatingNavPulse 1.8s ease-out infinite; }
+.floating-nav-track-dot.is-disabled { background:rgba(242,243,239,.4); animation:none; }
+@keyframes floatingNavPulse { 0% { box-shadow:0 0 0 0 rgba(255,255,255,.5); } 70% { box-shadow:0 0 0 7px rgba(255,255,255,0); } 100% { box-shadow:0 0 0 0 rgba(255,255,255,0); } }
+.floating-nav-menu-btn { display:none; width:34px; height:34px; border:0; border-radius:50%; background:transparent; cursor:pointer; align-items:center; justify-content:center; padding:0; }
+.floating-nav-menu-icon { position:relative; width:16px; height:1.5px; background:#f2f3ef; border-radius:1px; transition:transform .45s cubic-bezier(.3,1.35,.5,1); }
+.floating-nav-menu-icon::before,.floating-nav-menu-icon::after { content:""; position:absolute; left:0; width:16px; height:1.5px; background:#f2f3ef; border-radius:1px; transition:transform .45s cubic-bezier(.3,1.35,.5,1); }
+.floating-nav-menu-icon::before { top:-5px; }
+.floating-nav-menu-icon::after { top:5px; }
+.floating-nav-menu-icon.is-open { background:transparent; }
+.floating-nav-menu-icon.is-open::before { transform:translateY(5px) rotate(45deg); }
+.floating-nav-menu-icon.is-open::after { transform:translateY(-5px) rotate(-45deg); }
+.floating-nav-panel { margin-bottom:10px; display:flex; flex-direction:column; gap:2px; padding:10px; border-radius:20px; width:min(240px,70vw); background:rgba(16,16,19,.95); backdrop-filter:blur(20px) saturate(170%); -webkit-backdrop-filter:blur(20px) saturate(170%); border:1px solid rgba(255,255,255,.08); box-shadow:0 14px 34px -12px rgba(0,0,0,.6); }
+.floating-nav-panel a,.floating-nav-panel span { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:12px; font-size:14px; font-weight:600; color:rgba(242,243,239,.8); text-decoration:none; }
+.floating-nav-panel a:hover { background:rgba(255,255,255,.06); color:#fff; }
+.floating-nav-panel span.is-disabled { color:rgba(242,243,239,.35); }
+@media (prefers-reduced-motion:reduce) { .floating-nav-item,.floating-nav-icon-svg,.floating-nav-label,.floating-nav-menu-icon::before,.floating-nav-menu-icon::after { transition:none!important; } .floating-nav-track-dot { animation:none; } }
+@media (max-width:640px) {
+  .floating-nav-row,.floating-nav-divider { display:none; }
+  .floating-nav-menu-btn { display:flex; }
+  .floating-nav-pill { padding:8px; }
+}
+
 /* A long track keeps the Osmo-style visual canvas pinned while layers arrive. */
 .parallax-header { position:relative; z-index:2; height:220svh; overflow:clip; background:#060908; }
 .parallax-visuals { position:sticky; top:0; left:0; width:100%; height:100svh; overflow:hidden; contain:paint; background:#cbdbe2; }
@@ -500,6 +562,20 @@ html.hima-intro:not(.hima-reveal) .hero-track-link {
    pulls this up to slide over and cover the still-pinned RunnerChapter
    visuals — same mechanism as .story-content covering the hero. */
 .why-nepal-bio { position:relative; z-index:6; width:calc(100% + 12vw); margin-top:-100svh; margin-left:-6vw; min-height:100svh; display:flex; flex-direction:column; justify-content:center; gap:8vh; padding:8vh 5vw 12vh; overflow:hidden; background:color-mix(in srgb,color-mix(in srgb,#060908 calc(100% - var(--scene-t,0) * 100%),#f5f6f1 calc(var(--scene-t,0) * 100%)) calc(100% - var(--dusk-t,0) * 100%),#060908 calc(var(--dusk-t,0) * 100%)); }
+/* .story-stats' own margin:16vh auto (its spacing when it sat alone
+   directly in .story-content) stacks on top of why-nepal-bio's 8vh flex
+   gap here, leaving it floating far below the headline instead of
+   following right after it — pull it in close instead. */
+.why-nepal-bio .story-stats { margin:0 auto; }
+/* .story-stat-number/-item's colours (globals.css, #f2f3ef text on
+   #25302d borders) are hardcoded for a permanently-dark background — fine
+   where that section sat originally, but here the background is actively
+   blending from dark to light via --scene-t, so a fixed light-on-dark
+   pairing increasingly clashes the further down this sits. Mix the same
+   way .why-nepal-bio-headline/-rows already do instead of a flat colour. */
+.why-nepal-bio .story-stats { border-top-color:color-mix(in srgb,rgba(242,243,239,.18) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.14) calc(var(--scene-t,0) * 100%)); border-bottom-color:color-mix(in srgb,rgba(242,243,239,.18) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.14) calc(var(--scene-t,0) * 100%)); }
+.why-nepal-bio .story-stat-item { border-left-color:color-mix(in srgb,rgba(242,243,239,.18) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.14) calc(var(--scene-t,0) * 100%)); }
+.why-nepal-bio .story-stat-number { color:color-mix(in srgb,#e8ebe3 calc(100% - var(--scene-t,0) * 100%),#0d0f0e calc(var(--scene-t,0) * 100%)); }
 /* Desktop already carries this section on the headline alone — the kicker
    row only earns its place on the narrower mobile layout below, where the
    headline needs a bit more editorial framing above it. */
@@ -1014,12 +1090,24 @@ html.hima-intro:not(.hima-reveal) .hero-track-link {
    <main> child with no side padding of its own to compensate for, so a
    plain 100% width already reaches the true viewport edges. */
 .site-footer { position:relative; width:100%; min-height:100svh; margin:8vh 0 0; padding:8vh 6vw 0; overflow:hidden; display:flex; flex-direction:column; background:#040605; color:#e8ebe3; }
-.site-footer-top { display:flex; flex-wrap:wrap; gap:6vh 6vw; justify-content:space-between; align-items:flex-start; margin-top:auto; padding-bottom:8vh; }
+.site-footer-contact { display:flex; flex-direction:column; align-items:flex-start; gap:14px; padding:7vh 0 0; }
+.site-footer-contact-kicker { color:rgba(232,235,227,.45); font-size:clamp(15px,1.4vw,18px); font-weight:500; }
+.site-footer-contact-email { margin:0; max-width:16em; color:#f2f3ef; font:600 clamp(32px,5.4vw,66px)/1.1 var(--font-primary); letter-spacing:-.015em; text-decoration:none; word-break:break-word; transition:color .25s ease; }
+.site-footer-contact-email:hover { color:#ff0052; }
+.site-footer-contact-link { display:inline-flex; align-items:center; gap:8px; margin-top:4px; padding-bottom:4px; border-bottom:1px solid rgba(232,235,227,.4); color:rgba(232,235,227,.8); font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; text-decoration:none; transition:color .2s ease, border-color .2s ease; }
+.site-footer-contact-link:hover { color:#ff0052; border-color:#ff0052; }
+.site-footer-contact-link svg { width:14px; height:14px; }
+/* align-items:center (was flex-start) — the brand column is just two small
+   marks, much shorter than the nav column's big wordmark + link columns
+   beside it; pinned to the top that left a slab of dead space under the
+   marks for the row's full height. Centering them against the taller
+   column removes that dead space instead of just padding around it. */
+.site-footer-top { display:flex; flex-wrap:wrap; gap:6vh 6vw; justify-content:space-between; align-items:center; margin-top:auto; padding:6vh 0 8vh; }
 .site-footer-brand { display:flex; flex-direction:column; gap:18px; max-width:24em; }
 .site-footer-brand-marks { display:flex; align-items:center; gap:16px; }
-.site-footer-brand-mark { display:block; width:clamp(64px,9vw,130px); aspect-ratio:1; background:currentColor; color:#e8ebe3; mask-size:contain; mask-repeat:no-repeat; mask-position:left center; -webkit-mask-size:contain; -webkit-mask-repeat:no-repeat; -webkit-mask-position:left center; }
+.site-footer-brand-mark { display:block; width:clamp(64px,12vw,200px); aspect-ratio:1; background:currentColor; color:#e8ebe3; mask-size:contain; mask-repeat:no-repeat; mask-position:left center; -webkit-mask-size:contain; -webkit-mask-repeat:no-repeat; -webkit-mask-position:left center; }
 .site-footer-brand-flag { display:block; width:clamp(40px,5.5vw,80px); height:auto; }
-.site-footer-brand-logo { display:block; width:clamp(64px,9vw,130px); height:auto; }
+.site-footer-brand-logo { display:block; width:clamp(64px,12vw,200px); height:auto; }
 .site-footer-brand p { margin:0; color:rgba(232,235,227,.55); font-size:14px; line-height:1.6; }
 .site-footer-nav { display:flex; flex-direction:column; gap:3.2vh; }
 .site-footer-nav-title { display:block; width:clamp(280px,30vw,460px); height:auto; filter:brightness(0) invert(1); }

@@ -3,56 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import SiteImage from "@/components/SiteImage";
 import { motion, useScroll, useTransform } from "framer-motion";
-import CinematicImageScroll, {
-  type CinematicImageSlide,
-} from "@/components/CinematicImageScroll";
-import AnimatedStats from "@/components/AnimatedStats";
 import ManifestoReveal from "@/components/terrain/ManifestoReveal";
 import FoundationCharity from "@/components/FoundationCharity";
 // import Donation from "@/components/Donation"; // not finished — see where it's rendered below
 import RunnerChapter from "@/components/RunnerChapter";
 import WhyNepalNote from "@/components/WhyNepalNote";
 import BrandsGrid from "@/components/BrandsGrid";
+import FloatingNav from "@/components/FloatingNav";
 // import Testimonials from "@/components/Testimonials"; // WIP — commented out until real quotes/photos exist
 import Socials from "@/components/Socials";
 import VideoReveal from "@/components/VideoReveal";
 import Newsletter from "@/components/Newsletter";
-// ContactUs: local-preview only for now, per explicit request — not yet
-// committed/pushed. Rendered below so it's visible in local dev.
-import ContactUs from "@/components/ContactUs";
 import Footer from "@/components/Footer";
 import { TRACKER_URL, TRACKING_LIVE } from "@/components/trackerUrl";
-import TextStagger from "@/components/TextStagger";
 
-
-const storyWindows: readonly CinematicImageSlide[] = [
-  {
-    src: "/images/nepal-1.jpg",
-    alt: "Clouds drifting above Nepal",
-    title: "",
-  },
-  {
-    src: "/images/2.jpg",
-    alt: "Snow-covered Himalayan peaks",
-    title: "",
-  },
-  {
-    src: "/images/3.jpg",
-    alt: "A trail through the Himalayan valley",
-    title: "",
-  },
-  {
-    src: "/images/4.jpg",
-    alt: "A monastery beneath the Himalayas",
-    title: "",
-  },
-];
-
-const journeyStats = [
-  { number: "10", label: "Days on foot" },
-  { number: "1027", label: "Kilometres distance" },
-  { number: "01", label: "Path through highway" },
-] as const;
 
 export default function HimalayanParallax() {
   const sceneRef = useRef<HTMLElement>(null);
@@ -217,6 +181,8 @@ export default function HimalayanParallax() {
 
   return (
     <main>
+      <FloatingNav />
+
       <section
         id="top"
         ref={sceneRef}
@@ -416,26 +382,7 @@ export default function HimalayanParallax() {
 
       <section
         className="story-content"
-        aria-labelledby="story-title"
       >
-        <div className="story-intro">
-          <TextStagger as="p" className="story-kicker" variant="fade" text="The Endless Stretch" />
-          <TextStagger
-            as="h2"
-            id="story-title"
-            startDelay={0.15}
-            lines={["Where the trail", <em key="em">becomes a ritual.</em>]}
-          />
-        </div>
-
-        <CinematicImageScroll images={storyWindows}>
-          <p>
-            The Mahendra Highway threads through nearly every terrain a runner can face in one country — heat, altitude, monsoon roads, mountain passes — compressed into a single unbroken line.
-          </p>
-        </CinematicImageScroll>
-
-        <AnimatedStats stats={journeyStats} />
-
         <ManifestoReveal />
 
         <RunnerChapter />
@@ -465,8 +412,6 @@ export default function HimalayanParallax() {
           stopped={activePlayer === "phone"}
           onPlay={() => setActivePlayer("youtube")}
         />
-
-        <ContactUs />
 
         <div className="why-nepal-brand-strip">
           <div className="why-nepal-brand-strip-red" aria-hidden="true" />
