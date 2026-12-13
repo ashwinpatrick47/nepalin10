@@ -3,7 +3,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { CinematicTextReveal } from "@/components/CinematicImageScroll";
 import TextStagger from "@/components/TextStagger";
-import { TRACKER_URL, TRACKING_LIVE } from "@/components/trackerUrl";
 import { NEPAL_COORDINATES } from "@/components/terrain/terrainRoute";
 
 // Same "NEPAL IN 10 / नेपाल १० दिनमा / coords" chain as the MapLabels
@@ -31,7 +30,6 @@ const SOCIAL_LINKS: readonly { label: string; href: string }[] = [
   { label: "Instagram", href: "https://www.instagram.com/rahuljsharma_/" },
   { label: "YouTube", href: "https://www.youtube.com/@ebbnflofilm" },
   { label: "Linktree", href: "https://linktr.ee/rahuljsharma" },
-  { label: "Track me", href: TRACKER_URL },
 ];
 
 // Status bar icons (signal/wifi/battery) — commented out per request, not
@@ -222,31 +220,16 @@ export default function Socials({ paused = false, onPhonePlay, onYoutubeLinkClic
         </div>
 
         <div className="socials-links-row">
-          {SOCIAL_LINKS.map((social) => {
-            const isTrackMe = social.label === "Track me";
-            if (isTrackMe && !TRACKING_LIVE) {
-              return (
-                <span
-                  key={social.label}
-                  className="socials-link is-disabled"
-                  aria-disabled="true"
-                  title="Tracking starts once the run begins"
-                >
-                  {social.label}
-                </span>
-              );
-            }
-            return (
-              <a
-                key={social.label}
-                className="socials-link"
-                href={social.href}
-                onClick={social.label === "YouTube" ? onYoutubeLinkClick : undefined}
-              >
-                {social.label}
-              </a>
-            );
-          })}
+          {SOCIAL_LINKS.map((social) => (
+            <a
+              key={social.label}
+              className="socials-link"
+              href={social.href}
+              onClick={social.label === "YouTube" ? onYoutubeLinkClick : undefined}
+            >
+              {social.label}
+            </a>
+          ))}
         </div>
       </CinematicTextReveal>
     </section>
