@@ -16,6 +16,9 @@ const ICONS: Record<string, string> = {
   "why-nepal": "M3 19h18 M3 19 9 8l3 4 2-3 5 10",
   foundation:
     "M12 20s-7-4.5-9.5-9A5 5 0 0 1 12 6a5 5 0 0 1 9.5 5c-2.5 4.5-9.5 9-9.5 9z",
+  // Foundation already owns the heart glyph (Nepal Heart Foundation), so
+  // this one's a plus-in-circle — "contribute" rather than a second heart.
+  donate: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 8v8 M8 12h8",
   partners: "M3 8h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
   documentary: "M7 5l12 7-12 7V5z",
   track: "M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z M12 9m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0",
@@ -35,6 +38,7 @@ const SECTIONS: readonly { label: string; href: string; id: string }[] = [
   { label: "Home", href: "#top", id: "top" },
   { label: "Why Nepal", href: "#why-nepal", id: "why-nepal" },
   { label: "Foundation", href: "#foundation", id: "foundation" },
+  { label: "Donate", href: "#donate", id: "donate" },
   { label: "Partners", href: "#partners", id: "partners" },
   { label: "Documentary", href: "#documentary", id: "documentary" },
 ];

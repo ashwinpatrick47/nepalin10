@@ -5,7 +5,7 @@ import SiteImage from "@/components/SiteImage";
 import { motion, useScroll, useTransform } from "framer-motion";
 import ManifestoReveal from "@/components/terrain/ManifestoReveal";
 import FoundationCharity from "@/components/FoundationCharity";
-// import Donation from "@/components/Donation"; // not finished — see where it's rendered below
+import Donation from "@/components/Donation";
 import RunnerChapter from "@/components/RunnerChapter";
 import WhyNepalNote from "@/components/WhyNepalNote";
 import BrandsGrid from "@/components/BrandsGrid";
@@ -393,10 +393,7 @@ export default function HimalayanParallax() {
 
         <FoundationCharity />
 
-        {/* Donation — not finished (no Resend credentials configured yet),
-            kept out of the live page until that's done; the component
-            itself is untouched, just not rendered here. */}
-        {/* <Donation /> */}
+        <Donation />
 
         <BrandsGrid />
 

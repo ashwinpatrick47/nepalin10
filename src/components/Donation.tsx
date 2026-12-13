@@ -30,16 +30,10 @@ const EMBERS = [
   { left: "88%", delay: 3.4, duration: 7.2, size: 3 },
 ];
 
-const DONATION_LINKS = [
-  {
-    label: "Donate to Nepal Heart Foundation",
-    href: "#",
-  },
-  {
-    label: "Support the flood relief fund",
-    href: "#",
-  },
-];
+const DONATION_LINK = {
+  label: "Donate to Nepal Heart Foundation",
+  href: "https://whydonate.com/fundraising/nepal-in-10-run-for-hearts?v=1mqv650",
+};
 
 export default function Donation() {
   const sectionRef = React.useRef<HTMLDivElement>(null);
@@ -180,24 +174,12 @@ export default function Donation() {
       >
         <a
           className="donation-cta donation-cta-primary"
-          href={DONATION_LINKS[0].href}
+          href={DONATION_LINK.href}
           target="_blank"
           rel="noopener noreferrer"
         >
           <span className="donation-cta-fill" aria-hidden="true" />
-          <span className="donation-cta-label">{DONATION_LINKS[0].label}</span>
-          <span className="donation-cta-circle" aria-hidden="true">
-            <span className="donation-cta-arrow">&#8594;</span>
-          </span>
-        </a>
-        <a
-          className="donation-cta donation-cta-secondary"
-          href={DONATION_LINKS[1].href}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span className="donation-cta-fill" aria-hidden="true" />
-          <span className="donation-cta-label">{DONATION_LINKS[1].label}</span>
+          <span className="donation-cta-label">{DONATION_LINK.label}</span>
           <span className="donation-cta-circle" aria-hidden="true">
             <span className="donation-cta-arrow">&#8594;</span>
           </span>
