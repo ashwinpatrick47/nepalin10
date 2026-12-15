@@ -17,6 +17,8 @@ import Newsletter from "@/components/Newsletter";
 import Footer from "@/components/Footer";
 import { TRACKER_URL, TRACKING_LIVE } from "@/components/trackerUrl";
 
+const DONATE_URL = "https://whydonate.com/fundraising/nepal-in-10-run-for-hearts?v=1mqv650";
+
 
 export default function HimalayanParallax() {
   const sceneRef = useRef<HTMLElement>(null);
@@ -194,21 +196,32 @@ export default function HimalayanParallax() {
           </div>
         </header>
 
-        {TRACKING_LIVE ? (
-          <a className="hero-track-link" href={TRACKER_URL}>
-            <span className="hero-track-dot" aria-hidden="true" />
-            Track me
-          </a>
-        ) : (
-          <span
-            className="hero-track-link is-disabled"
-            aria-disabled="true"
-            title="Tracking starts once the run begins"
+        <div className="hero-top-actions">
+          <a
+            className="hero-donate-link"
+            href={DONATE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            <span className="hero-track-dot is-disabled" aria-hidden="true" />
-            Track me
-          </span>
-        )}
+            Donate
+          </a>
+
+          {TRACKING_LIVE ? (
+            <a className="hero-track-link" href={TRACKER_URL}>
+              <span className="hero-track-dot" aria-hidden="true" />
+              Track me
+            </a>
+          ) : (
+            <span
+              className="hero-track-link is-disabled"
+              aria-disabled="true"
+              title="Tracking starts once the run begins"
+            >
+              <span className="hero-track-dot is-disabled" aria-hidden="true" />
+              Track me
+            </span>
+          )}
+        </div>
 
         <div className="hero-rara-mark" aria-hidden="true">
           <SiteImage src="/images/logo/rara.png" alt="" fill priority sizes="88px" />
