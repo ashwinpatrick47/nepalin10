@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { TRACKER_URL, TRACKING_LIVE } from "@/components/trackerUrl";
 
+const DONATE_URL = "https://whydonate.com/fundraising/nepal-in-10-run-for-hearts?v=1mqv650";
+
 // Native rebuild matching the real component's own spec, read straight out
 // of its compiled source (framerusercontent.com/modules/.../
 // DynamicIslandNav.js — addPropertyControls, its compaction/dwell
@@ -42,6 +44,12 @@ const SECTIONS: readonly { label: string; href: string; id: string }[] = [
   { label: "Partners", href: "#partners", id: "partners" },
   { label: "Documentary", href: "#documentary", id: "documentary" },
 ];
+
+// Standalone, always-visible button (never folded into the scrolling
+// carousel above) — same treatment as "Track me": a direct one-click
+// action, not another section to scroll past. Goes straight to the real
+// fundraiser rather than just scrolling to #donate, since that's the
+// actual conversion step.
 
 // scrollOffset default 120px — the pill only fully expands back out once
 // scrolled above this, regardless of direction. Scrolling up does NOT
@@ -168,6 +176,16 @@ export default function FloatingNav() {
 
         <div className="floating-nav-divider" aria-hidden="true" />
 
+        <a
+          className="floating-nav-donate"
+          href={DONATE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon d={ICONS.donate} />
+          <span className="floating-nav-label">Donate</span>
+        </a>
+
         {TRACKING_LIVE ? (
           <a className="floating-nav-track" href={TRACKER_URL}>
             <Icon d={ICONS.track} />
@@ -201,6 +219,10 @@ export default function FloatingNav() {
               {item.label}
             </a>
           ))}
+          <a href={DONATE_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>
+            <Icon d={ICONS.donate} />
+            Donate
+          </a>
           {TRACKING_LIVE ? (
             <a href={TRACKER_URL} onClick={() => setMenuOpen(false)}>
               <Icon d={ICONS.track} />
