@@ -197,15 +197,6 @@ export default function HimalayanParallax() {
         </header>
 
         <div className="hero-top-actions">
-          <a
-            className="hero-donate-link"
-            href={DONATE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Donate
-          </a>
-
           {TRACKING_LIVE ? (
             <a className="hero-track-link" href={TRACKER_URL}>
               <span className="hero-track-dot" aria-hidden="true" />
@@ -221,6 +212,19 @@ export default function HimalayanParallax() {
               Track me
             </span>
           )}
+
+          <a
+            className="hero-donate-link"
+            href={DONATE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="hero-donate-fill" aria-hidden="true" />
+            <span className="hero-donate-label">Donate</span>
+            <span className="hero-donate-circle" aria-hidden="true">
+              <span className="hero-donate-arrow">&#8594;</span>
+            </span>
+          </a>
         </div>
 
         <div className="hero-rara-mark" aria-hidden="true">
