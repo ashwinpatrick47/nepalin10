@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import SiteImage from "@/components/SiteImage";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useScroll } from "framer-motion";
 import ManifestoReveal from "@/components/terrain/ManifestoReveal";
 import FoundationCharity from "@/components/FoundationCharity";
 import Donation from "@/components/Donation";
@@ -15,9 +15,10 @@ import Socials from "@/components/Socials";
 import VideoReveal from "@/components/VideoReveal";
 import Newsletter from "@/components/Newsletter";
 import Footer from "@/components/Footer";
-import { TRACKER_URL, TRACKING_LIVE } from "@/components/trackerUrl";
-
-const DONATE_URL = "https://whydonate.com/fundraising/nepal-in-10-run-for-hearts?v=1mqv650";
+import { HeroActions, HeroLayers } from "@/components/PageHero";
+import { useSceneTone } from "@/components/SceneTone";
+import DonateFAQ from "@/components/DonateFAQ";
+import { DONATE_PAGE, RUN } from "@/lib/run";
 
 
 export default function HimalayanParallax() {
@@ -98,88 +99,14 @@ export default function HimalayanParallax() {
   // separate dark rectangle that leaves a strip of the still-white shared
   // background showing around it. Anchored to .brands-section's bottom
   // edge the same way --scene-t is anchored to RunnerChapter's.
-  useEffect(() => {
-    const root = document.documentElement;
-    const chapter = document.querySelector(".runner-chapter");
-    const brands = document.querySelector(".brands-section");
-    let rafId = 0;
-    let lastSceneT = "";
-    let lastDuskT = "";
-
-    const update = () => {
-      if (chapter) {
-        const chapterBottom =
-          chapter.getBoundingClientRect().bottom + window.scrollY;
-        // Starts as soon as the chapter's bottom edge reaches the bottom of
-        // the viewport (the chapter is fully on screen, not yet scrolled
-        // past) rather than waiting for it to scroll fully out of view —
-        // RunnerChapter has its own opaque background, so this ramp running
-        // underneath it while it's still visible doesn't show. What it does
-        // fix: "Why Nepal" can already be entering the viewport from below
-        // while RunnerChapter's own text is still visible near the top of
-        // the same frame (they briefly share the viewport), so the old
-        // "wait until fully past" trigger left the background still black
-        // by the time Why Nepal was on screen.
-        const entryStart = chapterBottom - window.innerHeight * 0.5;
-        const span = Math.max(1, window.innerHeight * 0.28);
-        const t = Math.min(
-          1,
-          Math.max(0, (window.scrollY - entryStart) / span),
-        );
-        const next = t.toFixed(4);
-        if (next !== lastSceneT) {
-          lastSceneT = next;
-          root.style.setProperty("--scene-t", next);
-        }
-      }
-      if (brands) {
-        const brandsBottom =
-          brands.getBoundingClientRect().bottom + window.scrollY;
-        const entryStart = brandsBottom - window.innerHeight * 0.5;
-        const span = Math.max(1, window.innerHeight * 0.28);
-        const t = Math.min(
-          1,
-          Math.max(0, (window.scrollY - entryStart) / span),
-        );
-        const next = t.toFixed(4);
-        if (next !== lastDuskT) {
-          lastDuskT = next;
-          root.style.setProperty("--dusk-t", next);
-        }
-      }
-      rafId = requestAnimationFrame(update);
-    };
-
-    rafId = requestAnimationFrame(update);
-    return () => {
-      cancelAnimationFrame(rafId);
-      root.style.removeProperty("--scene-t");
-      root.style.removeProperty("--dusk-t");
-    };
-  }, []);
+  // The ramp itself now lives in SceneTone.tsx, shared with /donate.
+  useSceneTone(".runner-chapter", ".brands-section");
 
   const { scrollYProgress } = useScroll({
     target: sceneRef,
     offset: ["start start", "end end"],
   });
 
-  const skyY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    ["14vh", "34vh"],
-  );
-
-  const mountainY = useTransform(
-    scrollYProgress,
-    [0, 0.18, 1],
-    ["6vh", "0vh", "-45vh"],
-  );
-
-  const monasteryY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    ["-1vh", "-104vh"],
-  );
 
   return (
     <main>
@@ -196,36 +123,7 @@ export default function HimalayanParallax() {
           </div>
         </header>
 
-        <div className="hero-top-actions">
-          {TRACKING_LIVE ? (
-            <a className="hero-track-link" href={TRACKER_URL}>
-              <span className="hero-track-dot" aria-hidden="true" />
-              Track me
-            </a>
-          ) : (
-            <span
-              className="hero-track-link is-disabled"
-              aria-disabled="true"
-              title="Tracking starts once the run begins"
-            >
-              <span className="hero-track-dot is-disabled" aria-hidden="true" />
-              Track me
-            </span>
-          )}
-
-          <a
-            className="hero-donate-link"
-            href={DONATE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span className="hero-donate-fill" aria-hidden="true" />
-            <span className="hero-donate-label">Donate</span>
-            <span className="hero-donate-circle" aria-hidden="true">
-              <span className="hero-donate-arrow">&#8594;</span>
-            </span>
-          </a>
-        </div>
+        <HeroActions donateHref={DONATE_PAGE} />
 
         <div className="hero-rara-mark" aria-hidden="true">
           <SiteImage src="/images/logo/rara.png" alt="" fill priority sizes="88px" />
@@ -276,55 +174,17 @@ export default function HimalayanParallax() {
             PROJECT", rather than stacking directly under the title. */}
         <p className="hero-intro">
           A 1027km run across Nepal in 10 days, attempting a world record.
+          {/* Dates, route and charity as real text: until now the dates only
+              existed in the JSON-LD, so neither visitors nor search engines
+              could read when the run happens. */}
+          <span className="hero-intro-facts">
+            <span>{RUN.dates}</span>
+            <span className="hero-intro-facts-sep" aria-hidden="true"> · </span>
+            <span>For {RUN.charity}</span>
+          </span>
         </p>
 
-        <div className="parallax-visuals">
-          <div className="parallax-layers">
-            <motion.div
-              className="image-layer sky-layer"
-              style={{ y: skyY }}
-            >
-              <SiteImage
-                src="/images/himalaya-clouds.jpg"
-                alt="Open blue sky over Nepal"
-                fill
-                priority
-                sizes="100vw"
-              />
-            </motion.div>
-
-            <motion.div
-              className="image-layer mountain-layer"
-              style={{ y: mountainY }}
-            >
-              <div className="mountain-entry">
-                <SiteImage
-                  src="/images/mountains-foreground.png"
-                  alt="The snow-covered Himalayas in Nepal"
-                  fill
-                  priority
-                  sizes="100vw"
-                />
-              </div>
-            </motion.div>
-
-            <motion.div
-              className="image-layer monastery-layer"
-              style={{ y: monasteryY }}
-            >
-              <div className="monastery-entry">
-                <SiteImage
-                  src="/images/monastery-foreground.png"
-                  alt="A Himalayan monastery with prayer flags"
-                  fill
-                  priority
-                  unoptimized
-                  sizes="118vw"
-                />
-              </div>
-            </motion.div>
-          </div>
-        </div>
+        <HeroLayers progress={scrollYProgress} />
 
         {/* Old fog/ripple loading screen — replaced by <Preloader /> (mounted
         in layout.tsx, mirrors the Framer "Preloader-1" component: solid
@@ -411,6 +271,8 @@ export default function HimalayanParallax() {
         <FoundationCharity />
 
         <Donation />
+
+        <DonateFAQ />
 
         <BrandsGrid />
 

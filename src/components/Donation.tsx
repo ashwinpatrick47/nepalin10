@@ -4,6 +4,8 @@ import * as React from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { CinematicTextReveal } from "@/components/CinematicImageScroll";
 import TextStagger from "@/components/TextStagger";
+import DonateButton from "@/components/DonateButton";
+import { RUN } from "@/lib/run";
 
 // Full, round "neon sign" heart (symmetric, plump lobes — not the earlier
 // hand-drawn asymmetric version) — drawn live as the section scrolls into
@@ -30,12 +32,29 @@ const EMBERS = [
   { left: "88%", delay: 3.4, duration: 7.2, size: 3 },
 ];
 
-const DONATION_LINK = {
-  label: "Donate to Nepal Heart Foundation",
-  href: "https://whydonate.com/fundraising/nepal-in-10-run-for-hearts?v=1mqv650",
-};
+// Goes to /donate (total, trust notes, then the charity's fundraiser),
+// like every other Donate button on the site — see DonateButton.
+const DONATION_LABEL = `Donate to ${RUN.charity}`;
 
-export default function Donation() {
+// Everything defaults to the homepage section. /donate passes its own
+// kicker, heading lines, body, buttons and footnote, and gets the same
+// staggered reveals, the same self-drawing neon heart and the same button
+// entrance.
+export default function Donation({
+  id = "donate",
+  kicker = "Give back",
+  lines = ["Every step", <em key="em">draws a heartbeat.</em>],
+  body,
+  ctas,
+  footnote,
+}: {
+  id?: string;
+  kicker?: string;
+  lines?: React.ReactNode[];
+  body?: React.ReactNode;
+  ctas?: React.ReactNode;
+  footnote?: React.ReactNode;
+} = {}) {
   const sectionRef = React.useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
 
@@ -52,20 +71,24 @@ export default function Donation() {
   const heartOpacity = useTransform(scrollYProgress, [0.02, 0.08], [0, 1]);
 
   return (
-    <div className="donation-section" ref={sectionRef} id="donate">
-      <TextStagger as="span" className="narrative-kicker" text="Give back" />
+    <div className="donation-section" ref={sectionRef} id={id}>
+      <TextStagger as="span" className="narrative-kicker" text={kicker} />
       <TextStagger
         as="h2"
         className="donation-heading"
         startDelay={0.15}
-        lines={["Every step", <em key="em">draws a heartbeat.</em>]}
+        lines={lines}
       />
       <CinematicTextReveal className="donation-body" delay={0.3}>
         <p>
-          This run doesn&rsquo;t end at the finish line. A share of every
-          mile goes straight to Nepal Heart Foundation&rsquo;s flood relief
-          work — heart screenings, early detection, and care for the
-          communities the route runs through.
+          {body ?? (
+            <>
+              This run doesn&rsquo;t end at the finish line. Every donation
+              goes to {RUN.charity}, through the charity&rsquo;s own
+              fundraiser for the run, to fund {RUN.cause}: the goal is to
+              screen {RUN.screeningGoal} people across Nepal.
+            </>
+          )}
         </p>
       </CinematicTextReveal>
 
@@ -172,19 +195,19 @@ export default function Donation() {
         viewport={{ once: true, amount: 0.6 }}
         transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
       >
-        <a
-          className="donation-cta donation-cta-primary"
-          href={DONATION_LINK.href}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span className="donation-cta-fill" aria-hidden="true" />
-          <span className="donation-cta-label">{DONATION_LINK.label}</span>
-          <span className="donation-cta-circle" aria-hidden="true">
-            <span className="donation-cta-arrow">&#8594;</span>
-          </span>
-        </a>
+        {ctas ?? <DonateButton label={DONATION_LABEL} />}
       </motion.div>
+      {footnote ? (
+        <motion.p
+          className="donation-footnote"
+          initial={reduceMotion ? false : { opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, amount: 0.6 }}
+          transition={{ duration: 0.7, delay: 0.4, ease: "easeOut" }}
+        >
+          {footnote}
+        </motion.p>
+      ) : null}
     </div>
   );
 }

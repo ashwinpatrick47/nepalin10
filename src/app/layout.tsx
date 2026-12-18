@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import SmoothScroll from "@/components/smoothScroll";
 import Preloader from "@/components/Preloader";
+import { DraftBanner, SHOW_DRAFT_MARKERS } from "@/components/DraftCopy";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
@@ -35,7 +36,7 @@ const PAGE_TITLE = "Nepal in 10: Rahul Sharma's 1027km Run Across Nepal";
 // Kept close to Google's ~155-char snippet cutoff, with the brand name
 // ("Nepal in 10") leading so it's the first thing both Google and a reader see.
 const SITE_DESCRIPTION =
-  "Nepal in 10 — a 1027km run across Nepal in 10 days. Follow live tracking, a cinematic documentary, and a cause-driven crossing of the country on foot.";
+  "Nepal in 10: Rahul Sharma runs 1,027 km across Nepal in 10 days, 16 to 26 January 2027, for Nepal Heart Foundation. Follow live and donate.";
 // Dedicated 1200x630 crop of monastery-hero.png for link previews —
 // og:image/twitter:image want a specific aspect ratio and a small file
 // size, neither of which the full 3024x1634 hero PNG (3.4MB) is optimized for.
@@ -77,14 +78,18 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [OG_IMAGE_SOCIAL],
   },
-  robots: {
-    index: true,
-    follow: true,
-    // Keeps the page itself indexed normally, but asks Google not to show
-    // its images in Google Images search results.
-    noimageindex: true,
-    googleBot: { index: true, follow: true, noimageindex: true },
-  },
+  // The private review preview (NEXT_PUBLIC_SHOW_DRAFT_MARKERS=1) must never
+  // be indexed; production keeps the original settings below unchanged.
+  robots: SHOW_DRAFT_MARKERS
+    ? { index: false, follow: false, googleBot: { index: false, follow: false } }
+    : {
+        index: true,
+        follow: true,
+        // Keeps the page itself indexed normally, but asks Google not to show
+        // its images in Google Images search results.
+        noimageindex: true,
+        googleBot: { index: true, follow: true, noimageindex: true },
+      },
   icons: {
     icon: "/favicon.ico",
     // Was the raw rara.png — white line art on a transparent background,
@@ -199,6 +204,7 @@ export default function RootLayout({
         <SmoothScroll />
         <Preloader />
         {children}
+        <DraftBanner />
       </body>
     </html>
   );
