@@ -60,14 +60,26 @@ const SCROLL_DELTA = 10;
 const HOVER_OPEN_DELAY = 180;
 const HOVER_CLOSE_DELAY = 260;
 
-export default function FloatingNav() {
-  const [activeId, setActiveId] = useState<string>("top");
+// On any page other than the homepage (`subpage`), the section links go to
+// those sections on the homepage ("/#foundation") instead of scrolling this
+// page, the scroll-spy is off, and `active` marks the item for the page
+// itself (Donate on /donate). Everything else, including the compact
+// behaviour on scroll, is the same pill.
+export default function FloatingNav({
+  subpage = false,
+  active,
+}: {
+  subpage?: boolean;
+  active?: string;
+} = {}) {
+  const [activeId, setActiveId] = useState<string>(active ?? "top");
   const [compact, setCompact] = useState(false);
   const [pillHovered, setPillHovered] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const hoverTimer = useRef(0);
 
   useEffect(() => {
+    if (subpage) return;
     const targets = SECTIONS.map((s) => document.getElementById(s.id)).filter((el): el is HTMLElement => el !== null);
     if (targets.length === 0) return;
     let settleTimer = 0;
@@ -86,7 +98,7 @@ export default function FloatingNav() {
       observer.disconnect();
       window.clearTimeout(settleTimer);
     };
-  }, []);
+  }, [subpage]);
 
   useEffect(() => {
     // Purely level-based against absolute scroll position — no direction
@@ -115,7 +127,19 @@ export default function FloatingNav() {
     };
   }, []);
 
+  const hrefFor = (item: (typeof SECTIONS)[number]) => {
+    if (!subpage) return item.href;
+    if (item.id === "top") return "/";
+    if (item.id === "donate") return "/donate";
+    return `/${item.href}`;
+  };
+
   const goTo = (id: string) => (ev: React.MouseEvent) => {
+    // Off the homepage the link itself does the navigating.
+    if (subpage) {
+      setMenuOpen(false);
+      return;
+    }
     ev.preventDefault();
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     setMenuOpen(false);
@@ -155,7 +179,8 @@ export default function FloatingNav() {
             return (
               <a
                 key={item.id}
-                href={item.href}
+                href={hrefFor(item)}
+                aria-current={subpage && isActive ? "page" : undefined}
                 onClick={goTo(item.id)}
                 className={`floating-nav-item${isActive ? " is-active label-visible" : ""}${!showFull && !isActive ? " is-folded" : ""}`}
               >
@@ -196,7 +221,7 @@ export default function FloatingNav() {
       {menuOpen ? (
         <div className="floating-nav-panel" id="floating-nav-panel">
           {SECTIONS.map((item) => (
-            <a key={item.id} href={item.href} onClick={goTo(item.id)}>
+            <a key={item.id} href={hrefFor(item)} onClick={goTo(item.id)}>
               <Icon d={ICONS[item.id]} />
               {item.label}
             </a>

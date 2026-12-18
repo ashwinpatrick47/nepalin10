@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { TRACKER_URL, TRACKING_LIVE } from "@/components/trackerUrl";
 
 // Ported from framer.com/m/Footer-Oversized-Wordmark: a brand block next
@@ -18,6 +19,7 @@ import { TRACKER_URL, TRACKING_LIVE } from "@/components/trackerUrl";
 const QUICK_LINKS: readonly { label: string; href: string }[] = [
   { label: "Home", href: "#top" },
   { label: "Foundation", href: "#foundation" },
+  { label: "Donate", href: "/donate" },
   { label: "Our Partners", href: "#partners" },
   { label: "Documentary", href: "#documentary" },
   { label: "Creator of the website", href:"https://www.linkedin.com/in/ashwinpatrick/"},
@@ -43,6 +45,10 @@ const SOCIAL_LINKS: readonly { label: string; href: string }[] = [
 const CONTACT_EMAIL = "ebbnfloadmin@gmail.com";
 
 export default function Footer() {
+  // The "#section" quick links only exist on the homepage. Anywhere else
+  // (/donate, /privacy, the 404 page) they point at the homepage's sections
+  // instead, and the browser navigates normally.
+  const onHome = usePathname() === "/";
   return (
     <footer className="site-footer">
       <div className="site-footer-contact">
@@ -105,9 +111,9 @@ export default function Footer() {
               {QUICK_LINKS.map((link) => (
                 <a
                   key={link.label}
-                  href={link.href}
+                  href={!onHome && link.href.startsWith("#") ? `/${link.href}` : link.href}
                   onClick={
-                    link.href.startsWith("#")
+                    onHome && link.href.startsWith("#")
                       ? (event) => {
                           // Lenis (smooth-scroll) already listens for anchor
                           // clicks on its own and animates the scroll — it

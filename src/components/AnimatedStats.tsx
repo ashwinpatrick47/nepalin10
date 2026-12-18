@@ -19,6 +19,7 @@ type Stat = {
 type AnimatedStatsProps = {
   stats: readonly Stat[];
   staggerDelay?: number;
+  ariaLabel?: string;
 };
 
 const DIGITS = Array.from({ length: 20 }, (_, index) => index % 10);
@@ -65,6 +66,7 @@ function RollingDigit({
 export default function AnimatedStats({
   stats,
   staggerDelay = 180,
+  ariaLabel = "Journey details",
 }: AnimatedStatsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isActive, setIsActive] = useState(false);
@@ -101,7 +103,7 @@ export default function AnimatedStats({
   }, [isActive, stats.length, staggerDelay]);
 
   return (
-    <div ref={containerRef} className="story-stats" aria-label="Journey details">
+    <div ref={containerRef} className="story-stats" aria-label={ariaLabel}>
       {stats.map((stat, statIndex) => (
         <div
           key={`${stat.number}-${stat.label}`}
@@ -112,14 +114,22 @@ export default function AnimatedStats({
           }}
         >
           <strong className="story-stat-number" aria-label={stat.number}>
-            {stat.number.split("").map((digit, digitIndex) => (
-              <RollingDigit
-                key={`${digit}-${digitIndex}`}
-                digit={digit}
-                isActive={isActive}
-                delay={180 + statIndex * staggerDelay + digitIndex * 75}
-              />
-            ))}
+            {stat.number.split("").map((digit, digitIndex) =>
+              // Only 0-9 roll; a currency sign or thousands separator
+              // ("$1,028") sits still between the reels.
+              /[0-9]/.test(digit) ? (
+                <RollingDigit
+                  key={`${digit}-${digitIndex}`}
+                  digit={digit}
+                  isActive={isActive}
+                  delay={180 + statIndex * staggerDelay + digitIndex * 75}
+                />
+              ) : (
+                <span key={`${digit}-${digitIndex}`} className="story-stat-glyph" aria-hidden="true">
+                  {digit}
+                </span>
+              ),
+            )}
           </strong>
           <span className="story-stat-label">{stat.label}</span>
         </div>
