@@ -1201,3 +1201,118 @@ html.hima-intro:not(.hima-reveal) .hero-top-actions {
   .why-nepal-bio-headline { font-size:clamp(22px,6.2vw,28px); }
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fog-layer,.hero-copy p,.title-mask>span,.title-mask>em,.hero-copy>span{animation-duration:.01ms!important;animation-delay:0ms!important}*{transition-duration:.01ms!important}}
+
+/* ---- Module 1: donor-ready homepage ---- */
+
+/* Dates, route and charity under the hero intro line. */
+.hero-intro-facts { display:block; margin-top:8px; color:rgba(255,255,255,.72); font-size:11px; font-weight:700; line-height:1.6; letter-spacing:.2em; text-transform:uppercase; }
+/* The facts line adds a row, so the intro block starts higher to stay
+   clear of the floating nav pill at the bottom of the first screen. */
+.hero-intro { top:calc(100svh - 172px); }
+@media (max-width:700px) {
+  .hero-intro { top:calc(100svh - 200px); }
+  .hero-intro-facts { letter-spacing:.16em; font-size:10px; }
+  .hero-intro-facts > span { display:block; }
+  .hero-intro-facts-sep { display:none!important; }
+}
+
+/* "Before you give" FAQ, after the donation section. Colours follow the
+   same two-stage --scene-t then --dusk-t blend as .brands-heading/.brands-
+   body, so it reads correctly on the dark stretch, the light stretch, and
+   (on /donate, where the page turns dark again right after it) the ramp
+   back to dark. */
+.donate-faq { position:relative; width:min(760px,90vw); margin:0 auto 18vh; display:flex; flex-direction:column; align-items:center; text-align:center; --faq-line:color-mix(in srgb,color-mix(in srgb,rgba(242,243,239,.14) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.16) calc(var(--scene-t,0) * 100%)) calc(100% - var(--dusk-t,0) * 100%),rgba(242,243,239,.14) calc(var(--dusk-t,0) * 100%)); }
+.donate-faq-heading { margin:0 0 40px; color:color-mix(in srgb,color-mix(in srgb,#e8ebe3 calc(100% - var(--scene-t,0) * 100%),#0d0f0e calc(var(--scene-t,0) * 100%)) calc(100% - var(--dusk-t,0) * 100%),#e8ebe3 calc(var(--dusk-t,0) * 100%)); font:700 clamp(32px,calc(22px + 2.4vw),44px)/1.05 var(--font-primary); letter-spacing:-.03em; text-transform:uppercase; }
+.donate-faq-list { width:100%; border-top:1px solid var(--faq-line); text-align:left; }
+.donate-faq-item { border-bottom:1px solid var(--faq-line); }
+.donate-faq-item summary { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px 4px; cursor:pointer; list-style:none; }
+.donate-faq-item summary::-webkit-details-marker { display:none; }
+.donate-faq-item summary:focus-visible { outline:2px solid #ff0052; outline-offset:4px; border-radius:4px; }
+.donate-faq-item h3 { margin:0; color:color-mix(in srgb,color-mix(in srgb,#e8ebe3 calc(100% - var(--scene-t,0) * 100%),#0d0f0e calc(var(--scene-t,0) * 100%)) calc(100% - var(--dusk-t,0) * 100%),#e8ebe3 calc(var(--dusk-t,0) * 100%)); font:700 17px/1.35 var(--font-primary); letter-spacing:-.01em; }
+.donate-faq-icon { position:relative; flex:none; width:14px; height:14px; }
+.donate-faq-icon::before,.donate-faq-icon::after { content:""; position:absolute; top:50%; left:0; width:14px; height:2px; margin-top:-1px; border-radius:2px; background:#ff0052; transition:transform .35s cubic-bezier(.5,0,.2,1); }
+.donate-faq-icon::after { transform:rotate(90deg); }
+.donate-faq-item[open] .donate-faq-icon::after { transform:rotate(0deg); }
+.donate-faq-item p { margin:0 0 24px; padding:0 4px; max-width:40em; color:color-mix(in srgb,color-mix(in srgb,rgba(242,243,239,.78) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.68) calc(var(--scene-t,0) * 100%)) calc(100% - var(--dusk-t,0) * 100%),rgba(242,243,239,.78) calc(var(--dusk-t,0) * 100%)); font-size:16px; line-height:1.75; }
+@media (max-width:700px) {
+  .donate-faq { margin-bottom:12vh; }
+  .donate-faq-item h3 { font-size:16px; }
+  .donate-faq-item p { font-size:15px; line-height:1.7; }
+}
+
+/* Review-preview only (NEXT_PUBLIC_SHOW_DRAFT_MARKERS=1): wording that is
+   waiting for the client's confirmation. Never rendered in production. */
+.draft-copy { padding:0 .15em; border-radius:3px; background:rgba(255,214,10,.22); box-shadow:0 0 0 1px rgba(255,214,10,.55); color:inherit; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+.draft-placeholder { margin:0 0 6vh; padding:18px 20px; border:1px dashed rgba(255,214,10,.6); border-radius:14px; background:rgba(255,214,10,.06); }
+.draft-placeholder-label { display:block; margin-bottom:6px; color:#ffd60a; font-size:11px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; }
+.draft-placeholder p { margin:0; color:rgba(245,246,241,.7); font-size:14px; line-height:1.6; }
+.draft-banner { position:fixed; z-index:10000; left:50%; top:18px; transform:translateX(-50%); padding:8px 14px; border:1px solid rgba(255,214,10,.5); border-radius:999px; background:rgba(6,9,8,.88); color:#f5f6f1; font-size:12px; line-height:1.4; letter-spacing:.02em; white-space:nowrap; pointer-events:none; }
+@media (max-width:700px) { .draft-banner { top:8px; padding:5px 10px; font-size:10px; } }
+
+/* PageHero (src/components/PageHero.tsx): the homepage's opening scene on
+   other pages. `tall` keeps .parallax-header's own 220svh, so the scene
+   stays pinned while .story-content (margin-top:-100svh) slides up over it
+   exactly as on the homepage; anything shorter than 200svh would put that
+   content inside the first screen. The plain version is one screen. */
+.page-hero:not(.page-hero-tall) { height:100svh; }
+/* The Rara mark is decorative on the homepage; on other pages it is the
+   way home, so it takes clicks. */
+.hero-rara-mark-link { display:block; pointer-events:auto; }
+/* A button under the title (the 404 page's "Back to the homepage"),
+   arriving last in the hero's own preloader hand-off sequence. */
+.hero-copy-cta { display:flex; justify-content:center; margin-top:44px; opacity:1; transition:opacity .72s cubic-bezier(.25,1,.5,1); transition-delay:.5s; }
+.hero-copy-cta .foundation-cta { margin-top:0; }
+html.hima-intro:not(.hima-reveal) .hero-copy-cta { opacity:0; }
+
+/* AnimatedStats: the window each digit reel shows through was 1em tall,
+   but every reel step is 1.16em (a .08em inset above a 1em line), and
+   Georgia's figures hang below the baseline (3, 4, 5, 7, 9 and the comma),
+   so their tails were cut off. Showing the whole step keeps every glyph
+   whole; the reel still lands on the same step, so the roll is unchanged.
+   A "$" or "," between the reels sits in the same 1.16em step. */
+.story-stat-number,.story-stat-digit { height:1.16em; }
+.story-stat-glyph { display:block; flex:none; height:1.16em; padding-top:.08em; line-height:1; }
+
+/* Donation's optional small print under the buttons (used on /donate). */
+.donation-footnote { margin:22px 0 0; max-width:34em; color:color-mix(in srgb,rgba(242,243,239,.55) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.55) calc(var(--scene-t,0) * 100%)); font-size:13px; line-height:1.6; }
+
+/* TextStagger splits `text` into lines by measuring it inside its own box.
+   In the centred flex sections that box shrinks to fit the text, so when
+   BDO Grotesk swaps in after that first measurement the words no longer
+   fit, wrap, and the kicker locks into two lines ("FOLLOW THE / ATTEMPT").
+   Stretching the kicker to the column's full width lets it measure against
+   the real space; text-align:center on each section keeps it centred. */
+.donation-section > .narrative-kicker,
+.newsletter-section > .narrative-kicker,
+.contact-section > .narrative-kicker,
+.donate-raised > .narrative-kicker { align-self:stretch; }
+
+/* Bolder Donate buttons (client request): bigger, heavier label, bigger
+   arrow badge. The hover fill still starts as a circle hidden exactly under
+   the badge (centre = right padding + badge radius) and floods the pill. */
+.donation-cta-bold { gap:18px; }
+.donation-cta-primary.donation-cta-bold { padding:12px 12px 12px 34px; box-shadow:0 24px 50px -16px rgba(255,45,120,.75),0 0 30px -6px rgba(255,90,150,.6); }
+.donation-cta-bold .donation-cta-label { font-size:14px; font-weight:800; letter-spacing:.2em; }
+.donation-cta-primary.donation-cta-bold .donation-cta-circle { width:44px; height:44px; }
+.donation-cta-bold .donation-cta-arrow { font-size:18px; }
+.donation-cta-bold .donation-cta-fill { clip-path:circle(22px at calc(100% - 34px) 50%); }
+.donation-cta-bold:hover .donation-cta-fill { clip-path:circle(150% at calc(100% - 34px) 50%); }
+/* The hero's top-right Donate pill, same idea at its smaller scale. */
+.hero-donate-link { padding:8px 8px 8px 24px; gap:14px; }
+.hero-donate-label { font-size:13px; font-weight:800; letter-spacing:.2em; }
+.hero-donate-circle { width:34px; height:34px; }
+.hero-donate-arrow { font-size:15px; }
+.hero-donate-fill { clip-path:circle(17px at calc(100% - 25px) 50%); }
+.hero-donate-link:hover .hero-donate-fill { clip-path:circle(150% at calc(100% - 25px) 50%); }
+@media (max-width:700px) {
+  .donation-cta-primary.donation-cta-bold { padding:10px 10px 10px 26px; }
+  .donation-cta-bold .donation-cta-label { font-size:12px; letter-spacing:.16em; }
+  .donation-cta-primary.donation-cta-bold .donation-cta-circle { width:40px; height:40px; }
+  .donation-cta-bold .donation-cta-fill { clip-path:circle(20px at calc(100% - 30px) 50%); }
+  .donation-cta-bold:hover .donation-cta-fill { clip-path:circle(150% at calc(100% - 30px) 50%); }
+  .hero-donate-link { padding:7px 7px 7px 18px; }
+  .hero-donate-label { font-size:11px; letter-spacing:.18em; }
+  .hero-donate-circle { width:28px; height:28px; }
+  .hero-donate-fill { clip-path:circle(14px at calc(100% - 21px) 50%); }
+  .hero-donate-link:hover .hero-donate-fill { clip-path:circle(150% at calc(100% - 21px) 50%); }
+}
