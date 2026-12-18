@@ -56,6 +56,48 @@ collections:
             required: false
             hint: "For your own reference, e.g. whose run this is."
 
+  - name: journal
+    label: Journal (press coverage)
+    files:
+      - name: entries
+        label: Journal entries
+        file: src/content/journal.json
+        format: json
+        fields:
+          - label: Entries
+            name: entries
+            widget: list
+            summary: "{{title}}"
+            hint: "Each one shows as a card on the homepage and on /journal. Clicking a card takes people straight to the original article — there's no write-up to author here, just the details below."
+            fields:
+              - label: Title
+                name: title
+                widget: string
+                hint: "A short headline for the card — the article's own headline works well."
+              - label: Date
+                name: date
+                widget: date
+                format: "YYYY-MM-DD"
+                hint: "Used to sort entries, newest first."
+              - label: Outlet
+                name: outlet
+                widget: string
+                hint: "Who published it, e.g. \"The Kathmandu Post\"."
+              - label: Link
+                name: url
+                widget: string
+                pattern: ['^https://.+', 'Must be a full https:// link']
+                hint: "The original article — this is where the card goes when clicked."
+              - label: Excerpt
+                name: excerpt
+                widget: text
+                hint: "One or two sentences shown on the card."
+              - label: Photo
+                name: image
+                widget: image
+                required: false
+                hint: "Optional — a plain placeholder shows if you leave this empty."
+
   - name: settings
     label: Site settings
     files:
