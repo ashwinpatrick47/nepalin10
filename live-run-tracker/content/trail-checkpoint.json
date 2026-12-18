@@ -1,5 +1,68 @@
 {
-  "url": "",
-  "latest": null,
-  "trail": []
+  "url": "https://livetrack.garmin.com/session/4370a53c-f550-8a60-a3d7-e786ad466e00/token/825A83BDBF81C2915638BBF08DB23AD7",
+  "latest": {
+    "lat": -37.832917319610715,
+    "lng": 145.01076076179743,
+    "accuracy": null,
+    "speed": 3.06,
+    "heartRate": 121,
+    "distanceMeters": 3005.91,
+    "timestamp": 1797630104000
+  },
+  "trail": [
+    {
+      "lat": -37.83160504885018,
+      "lng": 145.01116099767387,
+      "accuracy": null,
+      "speed": 3.01,
+      "heartRate": 117,
+      "distanceMeters": 2853.92,
+      "timestamp": 1797630054000
+    },
+    {
+      "lat": -37.83184686675668,
+      "lng": 145.01100157387555,
+      "accuracy": null,
+      "speed": 3.02,
+      "heartRate": 118,
+      "distanceMeters": 2884.42,
+      "timestamp": 1797630064000
+    },
+    {
+      "lat": -37.8321046102792,
+      "lng": 145.0109158270061,
+      "accuracy": null,
+      "speed": 3.03,
+      "heartRate": 121,
+      "distanceMeters": 2914.42,
+      "timestamp": 1797630074000
+    },
+    {
+      "lat": -37.83266167156398,
+      "lng": 145.01082932576537,
+      "accuracy": null,
+      "speed": 3.07,
+      "heartRate": 121,
+      "distanceMeters": 2976.9,
+      "timestamp": 1797630094000
+    },
+    {
+      "lat": -37.83237853087485,
+      "lng": 145.01087442040443,
+      "accuracy": null,
+      "speed": 3.04,
+      "heartRate": 120,
+      "distanceMeters": 2945.05,
+      "timestamp": 1797630084000
+    },
+    {
+      "lat": -37.832917319610715,
+      "lng": 145.01076076179743,
+      "accuracy": null,
+      "speed": 3.06,
+      "heartRate": 121,
+      "distanceMeters": 3005.91,
+      "timestamp": 1797630104000
+    }
+  ]
 }
