@@ -1,13 +1,13 @@
 {
   "url": "https://livetrack.garmin.com/session/4bf4f9ec-89e2-8d1a-a074-3ebdc987e700/token/B7B38DCCB9BABA76F95DA76921CFA6C5",
   "latest": {
-    "lat": -37.83488480374217,
-    "lng": 144.99335112981498,
+    "lat": -37.83675438724458,
+    "lng": 144.99310822226107,
     "accuracy": null,
-    "speed": 3.02,
+    "speed": 0,
     "heartRate": 133,
-    "distanceMeters": 21692.24,
-    "timestamp": 1797718562000
+    "distanceMeters": 21913.9,
+    "timestamp": 1797718642000
   },
   "trail": [
     {
@@ -4383,6 +4383,69 @@
       "heartRate": 133,
       "distanceMeters": 21692.24,
       "timestamp": 1797718562000
+    },
+    {
+      "lat": -37.83601166680455,
+      "lng": 144.99313252978027,
+      "accuracy": null,
+      "speed": 2.99,
+      "heartRate": 134,
+      "distanceMeters": 21816.34,
+      "timestamp": 1797718602000
+    },
+    {
+      "lat": -37.835701536387205,
+      "lng": 144.99317670240998,
+      "accuracy": null,
+      "speed": 2.97,
+      "heartRate": 134,
+      "distanceMeters": 21781.92,
+      "timestamp": 1797718592000
+    },
+    {
+      "lat": -37.83626211807132,
+      "lng": 144.9930792208761,
+      "accuracy": null,
+      "speed": 2.87,
+      "heartRate": 134,
+      "distanceMeters": 21844.55,
+      "timestamp": 1797718612000
+    },
+    {
+      "lat": -37.83676662482321,
+      "lng": 144.99301627278328,
+      "accuracy": null,
+      "speed": 2.88,
+      "heartRate": 133,
+      "distanceMeters": 21903.07,
+      "timestamp": 1797718632000
+    },
+    {
+      "lat": -37.83653251826763,
+      "lng": 144.99301811680198,
+      "accuracy": null,
+      "speed": 2.87,
+      "heartRate": 133,
+      "distanceMeters": 21874.55,
+      "timestamp": 1797718622000
+    },
+    {
+      "lat": -37.836713902652264,
+      "lng": 144.99312859028578,
+      "accuracy": null,
+      "speed": null,
+      "heartRate": null,
+      "distanceMeters": 21913.9,
+      "timestamp": 1797718648000
+    },
+    {
+      "lat": -37.83675438724458,
+      "lng": 144.99310822226107,
+      "accuracy": null,
+      "speed": 0,
+      "heartRate": 133,
+      "distanceMeters": 21913.9,
+      "timestamp": 1797718642000
     }
   ]
 }
