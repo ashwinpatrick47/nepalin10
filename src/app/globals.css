@@ -892,17 +892,8 @@ html.hima-intro:not(.hima-reveal) .hero-top-actions {
    .why-nepal/.manifesto-reveal elsewhere) rather than a narrow centred
    column — this section is meant to feel big and edge-to-edge, not a
    politely centred block swimming in side margins. */
-/* Same two-stage --scene-t then --dusk-t mix .story-content's own
-   background/text use — Our Partners sits right before the point where
-   the page darkens back to black for Testimonials, and its trailing
-   content can still be half in view while that ramp is running. Without
-   this, a flat light-on-dark line color (rgba(232,235,227,.1)) stayed
-   locked to that one tone and simply vanished into the background once
-   the scene flipped light — invisible exactly when the page went white,
-   visible once it went back to black. --brands-line carries the same
-   mixed value so the header rule and every row divider agree. */
-.brands-section { position:relative; width:calc(100% + 12vw); margin:16vh 0 16vh -6vw; padding:0 4vw; --brands-line:color-mix(in srgb,color-mix(in srgb,rgba(242,243,239,.12) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.14) calc(var(--scene-t,0) * 100%)) calc(100% - var(--dusk-t,0) * 100%),rgba(242,243,239,.12) calc(var(--dusk-t,0) * 100%)); }
-.brands-intro { display:flex; flex-direction:column; gap:16px; padding-bottom:36px; border-bottom:1px solid var(--brands-line); }
+.brands-section { position:relative; width:calc(100% + 12vw); margin:16vh 0 16vh -6vw; padding:0 4vw; }
+.brands-intro { display:flex; flex-direction:column; gap:16px; padding-bottom:36px; }
 .brands-heading { margin:0; color:color-mix(in srgb,color-mix(in srgb,#e8ebe3 calc(100% - var(--scene-t,0) * 100%),#0d0f0e calc(var(--scene-t,0) * 100%)) calc(100% - var(--dusk-t,0) * 100%),#e8ebe3 calc(var(--dusk-t,0) * 100%)); font:700 clamp(40px,calc(26px + 3.6vw),76px)/1 var(--font-primary); letter-spacing:-.03em; text-transform:uppercase; }
 .brands-body { margin:0; max-width:34em; color:color-mix(in srgb,color-mix(in srgb,rgba(242,243,239,.78) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.68) calc(var(--scene-t,0) * 100%)) calc(100% - var(--dusk-t,0) * 100%),rgba(242,243,239,.78) calc(var(--dusk-t,0) * 100%)); font-size:16px; line-height:1.7; }
 
