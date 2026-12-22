@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import DraftCopy from "@/components/DraftCopy";
 import FloatingNav from "@/components/FloatingNav";
 import Footer from "@/components/Footer";
 import PageHero, { HeroActions } from "@/components/PageHero";
@@ -24,9 +23,9 @@ export default function NotFound() {
         title="OFF ROUTE"
         actions={<HeroActions donateHref={DONATE_PAGE} />}
         intro={
-          <DraftCopy note="error page message">
+          <>
             This page doesn&rsquo;t exist, but the run does.
-          </DraftCopy>
+          </>
         }
         cta={
           <Link className="foundation-cta" href="/">

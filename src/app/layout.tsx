@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import SmoothScroll from "@/components/smoothScroll";
 import Preloader from "@/components/Preloader";
-import { DraftBanner, SHOW_DRAFT_MARKERS } from "@/components/DraftCopy";
+import { SHOW_DRAFT_MARKERS } from "@/components/DraftCopy";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
@@ -204,7 +204,6 @@ export default function RootLayout({
         <SmoothScroll />
         <Preloader />
         {children}
-        <DraftBanner />
       </body>
     </html>
   );
