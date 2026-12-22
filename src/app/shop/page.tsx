@@ -25,6 +25,15 @@ import "./shop.css";
 // there's real merch to shoot.
 const ANGLE_LABELS = ["Front", "Back", "Detail", "Lifestyle"];
 
+// Continuously scrolling announcement strip under the header, same idea as
+// merch-site tickers (e.g. a "FREE SHIPPING $100+" band repeating under the
+// nav). Every item says the same thing, so a CSS loop that translates the
+// track by exactly -50% always lands on an identical-looking item — no need
+// to render two distinct halves the way a carousel of different items would
+// (see BrandsGrid's marquee). 28 copies is comfortably wider than any
+// viewport at this font size, so there's margin before the seam.
+const SHOP_TICKER_ITEMS = Array.from({ length: 28 });
+
 const formatPrice = (n: number) => `$${n.toFixed(2)}`;
 
 // How long the CSS close animations run (shop.css's .is-closing rules) —
@@ -250,6 +259,16 @@ export default function ShopPage() {
 
   return (
     <main className="shop-page">
+      <div className="shop-ticker" aria-hidden="true">
+        <div className="shop-ticker-track">
+          {SHOP_TICKER_ITEMS.map((_, i) => (
+            <span key={i} className="shop-ticker-item">
+              Nepal in 10
+            </span>
+          ))}
+        </div>
+      </div>
+
       <div className="shop-wip-banner">
         Preview build — not linked anywhere on the live site. Checkout uses real Stripe test mode: no real cards, no
         real charges.

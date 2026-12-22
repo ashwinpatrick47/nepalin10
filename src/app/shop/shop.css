@@ -27,6 +27,46 @@
   padding: 28px 5vw 40px;
 }
 
+/* Continuously scrolling ticker at the very top of the page, same slot
+   .shop-wip-banner used to hold alone — full pink, white text, like a
+   merch site's "FREE SHIPPING $100+" band, just moving instead of static. */
+.shop-ticker {
+  width: 100%;
+  overflow: hidden;
+  background: #ff0052;
+}
+.shop-ticker-track {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  width: max-content;
+  animation: shop-ticker-scroll 60s linear infinite;
+}
+@keyframes shop-ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-ticker-track { animation: none; }
+}
+.shop-ticker-item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 14px 0;
+  font: 700 15px/1 var(--font-primary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+}
+.shop-ticker-item::after {
+  content: "\2726";
+  font-size: 0.6em;
+  color: rgba(255, 255, 255, 0.7);
+}
+
 .shop-logo-mark {
   grid-column: 2;
   justify-self: center;
