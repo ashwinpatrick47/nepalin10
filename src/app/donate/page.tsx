@@ -6,7 +6,6 @@ import DonateButton from "@/components/DonateButton";
 import DonateFAQ from "@/components/DonateFAQ";
 import DonateProgressLine from "@/components/DonateProgressLine";
 import Donation from "@/components/Donation";
-import DraftCopy, { DraftPlaceholder, SHOW_DRAFT_MARKERS } from "@/components/DraftCopy";
 import FloatingNav from "@/components/FloatingNav";
 import Footer from "@/components/Footer";
 import PageHero, { HeroActions } from "@/components/PageHero";
@@ -92,7 +91,7 @@ export default async function DonatePage() {
         tall
         kicker="Give back"
         title="DONATE"
-        nepali={<DraftCopy note="Nepali word under the title (दान, donation)">दान</DraftCopy>}
+        nepali="दान"
         actions={<HeroActions donateLabel="Give now" donateHref={DONATE_URL} external />}
         intro={
           <>
@@ -125,8 +124,8 @@ export default async function DonatePage() {
             className="donation-heading"
             startDelay={0.15}
             lines={[
-              <DraftCopy key="a" note="totals headline">Every kilometre</DraftCopy>,
-              <em key="em"><DraftCopy note="totals headline">counts twice.</DraftCopy></em>,
+              "Every kilometre",
+              <em key="em">counts twice.</em>,
             ]}
           />
 
@@ -158,8 +157,8 @@ export default async function DonatePage() {
           id="give"
           kicker="Give now"
           lines={[
-            <DraftCopy key="a" note="donate page headline">Run {RUN.distance}</DraftCopy>,
-            <em key="em"><DraftCopy note="donate page headline">with Rahul.</DraftCopy></em>,
+            `Run ${RUN.distance}`,
+            <em key="em">with Rahul.</em>,
           ]}
           body={
             <>
@@ -216,17 +215,8 @@ export default async function DonatePage() {
               </p>
             </RevealCard>
 
-            {SHOW_DRAFT_MARKERS ? (
-              <RevealCard className="why-nepal-bio-row donate-glass" index={1}>
-                <span className="why-nepal-bio-label">Your gift</span>
-                <DraftPlaceholder label="What your gift does (optional)">
-                  Three amounts, each tied to a real cost the charity confirms,
-                  will go here once the charity provides them.
-                </DraftPlaceholder>
-              </RevealCard>
-            ) : null}
 
-            <RevealCard className="why-nepal-bio-row donate-glass" index={2}>
+            <RevealCard className="why-nepal-bio-row donate-glass" index={1}>
               <TextStagger as="span" className="why-nepal-bio-label" text="Companies" />
               <p className="donate-row-body">
                 To match your team&rsquo;s gifts or give as a business, email{" "}
@@ -237,15 +227,6 @@ export default async function DonatePage() {
               </p>
             </RevealCard>
 
-            {SHOW_DRAFT_MARKERS ? (
-              <RevealCard className="why-nepal-bio-row donate-glass" index={3}>
-                <span className="why-nepal-bio-label">Tax</span>
-                <DraftPlaceholder label="Tax note">
-                  Whether gifts are tax deductible in Australia and Nepal. This
-                  stays off the page until the charity confirms it in writing.
-                </DraftPlaceholder>
-              </RevealCard>
-            ) : null}
           </div>
         </section>
 
@@ -256,9 +237,7 @@ export default async function DonatePage() {
           <TextStagger as="h2" className="socials-heading" text="Share the run" startDelay={0.15} />
           <CinematicTextReveal className="donate-share-stage" delay={0.3}>
             <p className="donate-share-body">
-              <DraftCopy note="share line">
-                Every share brings the next donor a step closer.
-              </DraftCopy>
+              Every share brings the next donor a step closer.
             </p>
             <div className="socials-links-row">
               {SHARE_LINKS.map((link) => (
