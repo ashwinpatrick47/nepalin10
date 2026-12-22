@@ -5,7 +5,6 @@ import SiteImage from "@/components/SiteImage";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { CinematicTextReveal } from "@/components/CinematicImageScroll";
 import TextStagger from "@/components/TextStagger";
-import DraftCopy from "@/components/DraftCopy";
 import { RUN } from "@/lib/run";
 
 // Two-column layout — copy on the left, the photo pile on the right — with
@@ -188,9 +187,7 @@ export default function FoundationCharity() {
             />
             <CinematicTextReveal className="foundation-body" delay={0.3}>
               <p>
-                <DraftCopy note="new wording: the flood-relief paragraph rewritten around RHD screening">
-                  Every step carries a purpose. This journey funds Nepal Heart Foundation&rsquo;s {RUN.cause}, with a goal of screening {RUN.screeningGoal} people across Nepal. By running together, we hope to turn every kilometre into a heart checked in time.
-                </DraftCopy>
+                Every step carries a purpose. This journey funds Nepal Heart Foundation&rsquo;s {RUN.cause}, with a goal of screening {RUN.screeningGoal} people across Nepal. By running together, we hope to turn every kilometre into a heart checked in time.
               </p>
             </CinematicTextReveal>
           </div>

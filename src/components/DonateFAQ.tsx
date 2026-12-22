@@ -1,4 +1,3 @@
-import DraftCopy from "@/components/DraftCopy";
 import { RUN } from "@/lib/run";
 import type { ReactNode } from "react";
 
@@ -14,11 +13,11 @@ const FAQS: readonly { q: string; a: ReactNode }[] = [
   {
     q: "What route does Rahul take?",
     a: (
-      <DraftCopy note="start and finish town names">
+      <>
         He runs the {RUN.highway} from {RUN.startTown} in the far west to{" "}
         {RUN.finishTown} in the east: {RUN.distance} in {RUN.days} days,{" "}
         {RUN.dailyAverage} a day.
-      </DraftCopy>
+      </>
     ),
   },
   {
