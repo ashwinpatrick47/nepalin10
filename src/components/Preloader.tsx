@@ -1,7 +1,7 @@
 "use client";
 
 import SiteImage from "@/components/SiteImage";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAnimate, useReducedMotion } from "framer-motion";
 import { cldImageUrl } from "@/lib/cloudinary";
 
@@ -58,15 +58,59 @@ function waitForCriticalImages(): Promise<void> {
 // time instead of dispersing gradually.
 const SPEED = 1; // 1 = normal; matches the Framer component's "animationSpeed" control
 
+// Every internal link on this site is a plain <a> (not Next's <Link>), so
+// every navigation — Footer's Quick Links, "Track me", /shop, /privacy —
+// is a full page load, and this component remounts fresh each time. Without
+// this, that meant replaying the whole fog/logo sequence (and the scroll
+// lock it drives via hima-intro — see smoothScroll.tsx) on every single
+// page, not just the first. sessionStorage rather than localStorage: a new
+// tab/visit sees the intro again, but hopping between pages within the same
+// visit doesn't re-trigger it.
+const INTRO_PLAYED_KEY = "hima-intro-played";
+
+function hasIntroPlayed(): boolean {
+  try {
+    return sessionStorage.getItem(INTRO_PLAYED_KEY) === "1";
+  } catch {
+    return false; // storage unavailable (private mode, etc.) — just play it every time
+  }
+}
+
+function markIntroPlayed() {
+  try {
+    sessionStorage.setItem(INTRO_PLAYED_KEY, "1");
+  } catch {
+    // ignore — worst case it replays, same as storage being unavailable above
+  }
+}
+
 export default function Preloader() {
   const [scope, animate] = useAnimate();
   const reduceMotion = useReducedMotion();
+  const [skip, setSkip] = useState(false);
 
   useEffect(() => {
     if (reduceMotion) {
       window.dispatchEvent(new Event("hima:intro-complete"));
       return;
     }
+
+    if (hasIntroPlayed()) {
+      // The layout's own blocking inline script (see layout.tsx's <head>)
+      // already stripped the hima-intro class before this ever painted, so
+      // the hero loads in its normal end state directly — no hidden
+      // state, nothing to fade in, same as any other page load. This
+      // dispatch just satisfies smoothScroll.tsx's listener (starting
+      // Lenis, replaying a pending #hash) rather than driving any visual
+      // reveal itself.
+      setSkip(true);
+      window.dispatchEvent(new Event("hima:intro-complete"));
+      return;
+    }
+
+    // Marked now, not at the end — a navigation away mid-animation
+    // shouldn't make the next page replay it from scratch either.
+    markIntroPlayed();
 
     let cancelled = false;
     const speed = 1 / SPEED;
@@ -145,7 +189,7 @@ export default function Preloader() {
     };
   }, [reduceMotion, animate]);
 
-  if (reduceMotion) return null;
+  if (reduceMotion || skip) return null;
 
   return (
     <div ref={scope} className="preloader-root" aria-hidden="true">

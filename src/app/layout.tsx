@@ -188,8 +188,29 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased hima-intro`}
+      // The blocking inline script below (repeat-visit skip) can remove
+      // "hima-intro" from this element before React hydrates — deliberately,
+      // same as every dark-mode-flash-prevention script does this. React
+      // then sees the live DOM disagree with what it rendered server-side
+      // and treats that as a hydration error unless told not to; this is
+      // the standard, documented way to tell it that specific mismatch is
+      // expected, not a bug.
+      suppressHydrationWarning
     >
       <head>
+        {/* Runs synchronously, before the browser paints anything — removes
+            the intro-gating class right away on a repeat visit this
+            session (see Preloader.tsx), so the hero never renders in its
+            hidden state at all and has nothing to visibly fade in from.
+            Waiting for Preloader's own effect to remove it (after hydration)
+            was always at least one real paint too late, which is what
+            made the reveal look like a snap/pop instead of just... not
+            happening, the way a normal page load doesn't fade in. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("hima-intro-played")==="1"){document.documentElement.classList.remove("hima-intro");}}catch(e){}`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
