@@ -14,7 +14,7 @@ import RevealCard from "@/components/RevealCard";
 import SceneTone from "@/components/SceneTone";
 import TextStagger from "@/components/TextStagger";
 import { DONATE_URL, RUN, SITE_URL } from "@/lib/run";
-import total from "@/content/donate-total.json";
+import { getDonateTotal, REFRESH_SECONDS } from "@/lib/donateTotal";
 import "./donate.css";
 
 const PAGE_URL = `${SITE_URL}/donate`;
@@ -53,17 +53,9 @@ export const metadata: Metadata = {
   },
 };
 
-const money = (n: number) =>
-  `${total.currencySymbol}${new Intl.NumberFormat("en-US").format(n)}`;
-
-const updatedLabel = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-}).format(new Date(`${total.updated}T00:00:00Z`));
-
-const percent = Math.min(100, Math.round((total.raised / total.target) * 100));
+// The page is rebuilt with the fundraiser's latest figures at most every
+// REFRESH_SECONDS (src/lib/donateTotal.ts), with no deploy.
+export const revalidate = 900;
 
 const SHARE_TEXT = `I'm backing Rahul Sharma's ${RUN.distance} run across Nepal for ${RUN.charity}. Join me:`;
 const SHARE_LINKS = [
@@ -78,7 +70,19 @@ const SHARE_LINKS = [
 // content sliding up over it on the dark background, the page turning
 // light for the neon heart (as the homepage's donation section does), then
 // dark again for the close, the red Rara mark, and the footer.
-export default function DonatePage() {
+export default async function DonatePage() {
+  const total = await getDonateTotal();
+  const money = (n: number) =>
+    `${total.currencySymbol}${new Intl.NumberFormat("en-US").format(n)}`;
+  const percent = Math.min(100, Math.round((total.raised / total.target) * 100));
+  const updatedLabel = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${total.updated}T00:00:00Z`));
+  const refreshMinutes = Math.round(REFRESH_SECONDS / 60);
+
   return (
     <main className="donate-page">
       <FloatingNav subpage active="donate" />
@@ -138,10 +142,14 @@ export default function DonatePage() {
           <DonateProgressLine percent={percent} />
           <CinematicTextReveal className="donate-progress-note" delay={0.2}>
             <p>
-              {percent}% of the target, as of {updatedLabel}.{" "}
-              <DraftCopy note="who updates the total, and how often">
-                Updated weekly until the run, then daily from 16 January.
-              </DraftCopy>
+              {total.live ? (
+                <>
+                  {percent}% of the target. Live from the fundraiser, updated
+                  every {refreshMinutes} minutes.
+                </>
+              ) : (
+                <>{percent}% of the target, as of {updatedLabel}.</>
+              )}
             </p>
           </CinematicTextReveal>
         </div>
