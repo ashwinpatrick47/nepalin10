@@ -3,14 +3,15 @@
 import { CinematicTextReveal } from "@/components/CinematicImageScroll";
 import TextStagger from "@/components/TextStagger";
 
-// Editorial credits-list layout, full-bleed — replaced the earlier
-// norda.framer.website-style grid of bracket-framed logo tiles after it
-// read as too plain. Logo rendering is back to the original flat
+// Continuously auto-scrolling logo marquee, pausing on hover — no cards,
+// no name labels, just the logos themselves. Rendering is the flat
 // silhouette via CSS mask-image (background: currentColor, masked by the
-// logo's own alpha channel) — grey at rest, the site's pink on hover —
-// rather than the real-colour chip that briefly replaced it, so Green
-// Street's cream/white mark, zuum's black text and the Amacx/Chasing
-// Chai/Grens glow-PNGs all read the same regardless of source colour.
+// logo's own alpha channel) — grey at rest, the site's pink on hover — so
+// every source logo (SVG, PNG, the derived project-transcend.png/
+// injinji.png alpha cutouts) reads the same regardless of its original
+// colour. The list is rendered twice back-to-back so a CSS keyframe
+// translating the track by exactly -50% loops seamlessly; the second copy
+// is aria-hidden so screen readers only hear each logo once.
 const SPONSORS: readonly { name: string; src: string }[] = [
   { name: "Plasmaide", src: "/images/logo/brands/plasmaide.svg" },
   { name: "Chasing Chai", src: "/images/logo/brands/chaisingchai.png" },
@@ -19,16 +20,23 @@ const SPONSORS: readonly { name: string; src: string }[] = [
   { name: "Züüm", src: "/images/logo/brands/zuum.svg" },
   { name: "Green Street", src: "/images/logo/brands/greenstreet.webp" },
   { name: "Mount to Coast", src: "/images/logo/brands/mount-to-coast.png" },
-  // project-transcend.png is a silhouette PNG derived from the original
-  // Project Transcend-black.jpg (which has no alpha channel — the mask
-  // technique below needs one, a flat JPG would render as a solid block
-  // instead of the logo's shape).
   { name: "Project Transcend", src: "/images/logo/brands/project-transcend.png" },
-  // Same treatment as project-transcend.png above: derived from the
-  // original Injinji.jpg (flat white background, no alpha) by making the
-  // white transparent.
   { name: "Injinji", src: "/images/logo/brands/injinji.png" },
 ];
+
+function LogoItem({ sponsor, hidden }: { sponsor: { name: string; src: string }; hidden?: boolean }) {
+  return (
+    <div className="brands-logo-item" aria-label={sponsor.name} aria-hidden={hidden || undefined}>
+      <span
+        className="brands-logo-item-mask"
+        style={{
+          maskImage: `url("${sponsor.src}")`,
+          WebkitMaskImage: `url("${sponsor.src}")`,
+        }}
+      />
+    </div>
+  );
+}
 
 export default function BrandsGrid() {
   return (
@@ -44,30 +52,15 @@ export default function BrandsGrid() {
         </CinematicTextReveal>
       </div>
 
-      <div>
-        {SPONSORS.map((sponsor, i) => (
-          <div key={sponsor.name} className="brands-row">
-            <span className="brands-idx" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-            <p className="brands-name">{sponsor.name}</p>
-            {/* Logo marks commented out per explicit request — name-only
-                rows for now. sponsor.src is still there, unused, so this
-                is a one-line uncomment away from coming back.
-            <div className="brands-logo" aria-label={sponsor.name}>
-              <span
-                className="brands-logo-mask"
-                style={{
-                  // Quoted: an unquoted CSS url() breaks on literal spaces in
-                  // the path (e.g. a logo file saved with spaces in its
-                  // name), silently dropping the whole mask-image — quoting
-                  // makes this safe regardless of the filename.
-                  maskImage: `url("${sponsor.src}")`,
-                  WebkitMaskImage: `url("${sponsor.src}")`,
-                }}
-              />
-            </div>
-            */}
-          </div>
-        ))}
+      <div className="brands-carousel">
+        <div className="brands-carousel-track">
+          {SPONSORS.map((sponsor) => (
+            <LogoItem key={sponsor.name} sponsor={sponsor} />
+          ))}
+          {SPONSORS.map((sponsor) => (
+            <LogoItem key={`${sponsor.name}-repeat`} sponsor={sponsor} hidden />
+          ))}
+        </div>
       </div>
     </section>
   );
