@@ -53,10 +53,11 @@ const FAQS: readonly { q: string; a: ReactNode }[] = [
   {
     q: "How often is the total updated?",
     a: (
-      <DraftCopy note="who updates the total, and how often">
-        The total on our donate page is updated every week until the run
-        starts, then daily during the run.
-      </DraftCopy>
+      <>
+        Automatically. The total on our donate page is read from the
+        fundraiser itself every 15 minutes, so it&rsquo;s always close to
+        the figure on WhyDonate.
+      </>
     ),
   },
 ];
