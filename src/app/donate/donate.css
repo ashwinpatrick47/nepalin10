@@ -118,7 +118,7 @@
    padding:6vh 0). */
 .donate-share-stage { padding-bottom:16px; }
 .donate-share-body { margin:0 auto 6vh; max-width:30em; color:rgba(242,243,239,.78); font-size:17px; line-height:1.8; }
-.donate-share-links { position:relative; width:calc(100% + 12vw); margin:0 -6vw; padding:0 6vw; display:flex; flex-wrap:wrap; justify-content:space-between; gap:20px 40px; }
+.donate-share-links { position:relative; width:100%; max-width:720px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:center; gap:20px 56px; }
 .donate-share-link { font-size:14px; }
 
 @media (max-width:700px) {
@@ -141,7 +141,7 @@
   .donate-detail-row .donate-row-body { grid-column:1 / -1; grid-row:2; }
   .donate-share { margin:14vh auto 10vh; }
   .donate-share-body { font-size:16px; line-height:1.7; }
-  .donate-share-links { width:calc(100% + 40px); margin:0 -20px; padding:0 20px; justify-content:space-between; gap:20px 28px; }
+  .donate-share-links { gap:20px 28px; }
 }
 
 /* Nepal Heart Foundation's emblem, pinned full-bleed ahead of the totals
