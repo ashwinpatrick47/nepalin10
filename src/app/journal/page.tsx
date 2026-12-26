@@ -11,6 +11,8 @@ import "./journal.css";
 export const metadata: Metadata = {
   title: "Journal",
   description: "A swipeable look at what other outlets are reporting about the run.",
+  // Its own canonical, not the homepage's inherited from the root layout.
+  alternates: { canonical: "https://www.nepalin10.com/journal" },
 };
 
 const PAGE_SIZE = 7;

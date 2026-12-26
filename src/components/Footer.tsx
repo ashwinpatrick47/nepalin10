@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SiteImage from "@/components/SiteImage";
 import { usePathname } from "next/navigation";
 import { TRACKER_URL, TRACKING_LIVE } from "@/components/trackerUrl";
 
@@ -75,20 +76,28 @@ export default function Footer() {
                 WebkitMaskImage: "url(/images/logo/rara.png)",
               }}
             />
-            <img
+            {/* Through next/image: the source is a 1024px, 1.5 MB PNG shown
+                at 200px at most. */}
+            <SiteImage
               className="site-footer-brand-logo"
               src="/images/logo/logo.png"
               alt="Ebb&Flo"
+              width={1024}
+              height={1024}
+              sizes="200px"
             />
           </div>
           {/* <p>A crossing of Nepal, told in ten days on foot.</p> */}
         </div>
 
         <div className="site-footer-nav">
-          <img
+          <SiteImage
             className="site-footer-nav-title"
             src="/images/logo/title.png"
             alt="Ebb&Flo"
+            width={2580}
+            height={540}
+            sizes="(max-width: 700px) 280px, 460px"
           />
 
           {/* Flag + "In cooperation with the Government of Nepal" — needs

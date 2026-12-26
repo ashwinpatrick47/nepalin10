@@ -69,7 +69,6 @@ export function HeroLayers({
               alt="A Himalayan monastery with prayer flags"
               fill
               priority
-              unoptimized
               sizes="118vw"
             />
           </div>

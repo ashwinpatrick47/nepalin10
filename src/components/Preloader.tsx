@@ -3,39 +3,35 @@
 import SiteImage from "@/components/SiteImage";
 import { useEffect, useState } from "react";
 import { useAnimate, useReducedMotion } from "framer-motion";
-import { cldImageUrl } from "@/lib/cloudinary";
 
-// The hero images the very first reveal shows, all marked `priority` where
-// they're actually rendered (himalayanParallax.tsx) so the browser already
-// starts fetching them on first paint — this just makes sure the loading
-// screen's own time is spent waiting on that fetch, not an arbitrary fixed
-// duration unrelated to it. cldImageUrl() with no width arg matches exactly
-// what SiteImage resolves these same paths to, so this is preloading the
-// actual URL that'll be requested, not a guess at it.
-const CRITICAL_HERO_IMAGES = [
-  "/images/logo/rara.png",
-  "/images/logo/title.png",
-  "/images/himalaya-clouds.jpg",
-  "/images/mountains-foreground.png",
-  "/images/monastery-foreground.png",
-].map((path) => cldImageUrl(path));
-
+// The loading screen waits for the hero images the page itself is already
+// loading (the eager, non-lazy <img>s next/image renders for the hero), so
+// its time is spent on that fetch rather than a fixed duration.
+//
+// It used to preload its own list of the same images by plain URL. Without
+// Cloudinary configured, those URLs were the full-size originals in
+// /public (a 6000px sky photo, ~5 MB in all), fetched alongside the
+// optimized copies the page actually shows: every visitor downloaded the
+// hero twice. Waiting on the page's own <img> elements removes that.
+//
 // A connection too slow to finish these in MAX_WAIT_MS shouldn't strand the
-// user on the loading screen indefinitely — better to reveal with a couple
+// user on the loading screen indefinitely: better to reveal with a couple
 // of images still finishing than to never reveal at all.
 const MAX_WAIT_MS = 6000;
 
-function preloadImage(src: string): Promise<void> {
+function imageSettled(img: HTMLImageElement): Promise<void> {
+  if (img.complete) return Promise.resolve();
   return new Promise((resolve) => {
-    const img = new window.Image();
-    img.onload = () => resolve();
-    img.onerror = () => resolve(); // a failed/missing asset shouldn't hold up the reveal either
-    img.src = src;
+    img.addEventListener("load", () => resolve(), { once: true });
+    img.addEventListener("error", () => resolve(), { once: true }); // a failed asset shouldn't hold up the reveal either
   });
 }
 
 function waitForCriticalImages(): Promise<void> {
-  const loaded = Promise.all(CRITICAL_HERO_IMAGES.map(preloadImage)).then(() => undefined);
+  const heroImages = Array.from(
+    document.querySelectorAll<HTMLImageElement>("img:not([loading='lazy'])"),
+  ).filter((img) => !img.closest(".preloader-root"));
+  const loaded = Promise.all(heroImages.map(imageSettled)).then(() => undefined);
   const timeout = new Promise<void>((resolve) => setTimeout(resolve, MAX_WAIT_MS));
   return Promise.race([loaded, timeout]);
 }

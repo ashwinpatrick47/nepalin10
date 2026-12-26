@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import SiteImage from "@/components/SiteImage";
 import {
   motion,
@@ -21,6 +21,26 @@ import { CinematicTextReveal } from "@/components/CinematicImageScroll";
 
 export default function WhyNepalNote() {
   const mediaRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // The flag video sits far down the page, but with autoPlay it started
+  // downloading (several MB) on page load, competing with the hero on a
+  // phone connection. preload="none" holds it back; this starts it once
+  // the section is within about a screen of view, and pauses it when it's
+  // scrolled well away.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
   const bioPhotoRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -149,8 +169,9 @@ export default function WhyNepalNote() {
       <div className="why-nepal-media">
         <motion.div className="why-nepal-media-inner" style={{ y: imageY }}>
           <video
+            ref={videoRef}
             src="https://pub-4a50931df60f4c439b6752caaf2c2fc5.r2.dev/nepal.mp4"
-            autoPlay
+            preload="none"
             muted
             loop
             playsInline
