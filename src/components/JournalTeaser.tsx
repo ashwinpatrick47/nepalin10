@@ -18,7 +18,7 @@ export default function JournalTeaser() {
   const trackRef = useRef<HTMLDivElement>(null);
 
   const entries = [...(journalData as { entries: JournalEntry[] }).entries].sort((a, b) =>
-    b.date.localeCompare(a.date),
+    (b.date ?? "").localeCompare(a.date ?? ""),
   );
 
   const scrollByCard = (dir: 1 | -1) => {

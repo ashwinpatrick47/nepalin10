@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function JournalIndexPage() {
   const entries = [...(journalData as { entries: JournalEntry[] }).entries].sort((a, b) =>
-    b.date.localeCompare(a.date),
+    (b.date ?? "").localeCompare(a.date ?? ""),
   );
 
   return (
