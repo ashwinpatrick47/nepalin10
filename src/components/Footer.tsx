@@ -23,6 +23,7 @@ const QUICK_LINKS: readonly { label: string; href: string }[] = [
   { label: "Our Partners", href: "#partners" },
   { label: "Documentary", href: "#documentary" },
   { label: "Creator of the website", href:"https://www.linkedin.com/in/ashwinpatrick/"},
+  { label: "Journal", href: "/journal" },
   // Previously lived alone in the bottom credit row, where it read as an
   // orphaned, disconnected link rather than part of the site's navigation.
   { label: "Privacy Policy", href: "/privacy" },

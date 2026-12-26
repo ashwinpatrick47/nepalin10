@@ -9,6 +9,7 @@ import Donation from "@/components/Donation";
 import RunnerChapter from "@/components/RunnerChapter";
 import WhyNepalNote from "@/components/WhyNepalNote";
 import BrandsGrid from "@/components/BrandsGrid";
+import JournalTeaser from "@/components/JournalTeaser";
 import FloatingNav from "@/components/FloatingNav";
 // import Testimonials from "@/components/Testimonials"; // WIP — commented out until real quotes/photos exist
 import Socials from "@/components/Socials";
@@ -277,6 +278,8 @@ export default function HimalayanParallax() {
         <BrandsGrid />
 
         {/* <Testimonials /> — WIP until real quotes/photos exist, see import above */}
+
+        <JournalTeaser />
 
         <Socials
           paused={activePlayer === "youtube"}

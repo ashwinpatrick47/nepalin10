@@ -1,0 +1,17 @@
+.journal-page { display:flex; flex-direction:column; min-height:100vh; }
+.journal-content { width:min(1200px,92vw); margin:0 auto; padding:12vh 0 14vh; flex:1; }
+.journal-content h1 { margin:0 0 8px; font:700 clamp(32px,5vw,48px)/1.1 var(--font-primary); letter-spacing:-.02em; text-transform:uppercase; color:#f5f6f1; }
+.journal-intro { margin:0 0 6vh; color:rgba(245,246,241,.6); font-size:16px; line-height:1.6; max-width:48ch; }
+.journal-empty { color:rgba(245,246,241,.5); font-size:16px; }
+
+/* .journal-card itself (and its -media/-overlay/-tag/-body children) is
+   defined once in globals.css, shared with the homepage carousel — only
+   override what's specific to sitting in this page's grid instead of a
+   horizontal scroller. */
+.journal-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:28px; }
+.journal-grid .journal-card { width:100%; }
+
+@media (max-width:700px) {
+  .journal-content { padding:10vh 0 10vh; }
+  .journal-grid { grid-template-columns:1fr; }
+}

@@ -20,6 +20,7 @@ const ICONS: Record<string, string> = {
   // this one's a plus-in-circle — "contribute" rather than a second heart.
   donate: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 8v8 M8 12h8",
   partners: "M3 8h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
+  journal: "M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M14 3v5h5 M8 12h8 M8 16h8",
   documentary: "M7 5l12 7-12 7V5z",
   track: "M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z M12 9m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0",
 };
@@ -40,6 +41,7 @@ const SECTIONS: readonly { label: string; href: string; id: string }[] = [
   { label: "Foundation", href: "#foundation", id: "foundation" },
   { label: "Donate", href: "#donate", id: "donate" },
   { label: "Partners", href: "#partners", id: "partners" },
+  { label: "Journal", href: "#journal", id: "journal" },
   { label: "Documentary", href: "#documentary", id: "documentary" },
 ];
 
