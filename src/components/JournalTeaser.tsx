@@ -1,10 +1,15 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import { CinematicTextReveal } from "@/components/CinematicImageScroll";
 import TextStagger from "@/components/TextStagger";
 import journalData from "@/content/journal.json";
 import type { JournalEntry } from "@/content/journalTypes";
+
+// Teaser shows a handful only — the full list lives at /journal (see
+// src/app/journal), paginated there instead of growing this strip forever.
+const TEASER_LIMIT = 5;
 
 // Homepage teaser for the standalone /journal page (see src/app/journal) —
 // a swipeable showcase of press coverage, not first-party blog posts: each
@@ -17,9 +22,9 @@ import type { JournalEntry } from "@/content/journalTypes";
 export default function JournalTeaser() {
   const trackRef = useRef<HTMLDivElement>(null);
 
-  const entries = [...(journalData as { entries: JournalEntry[] }).entries].sort((a, b) =>
-    (b.date ?? "").localeCompare(a.date ?? ""),
-  );
+  const entries = [...(journalData as { entries: JournalEntry[] }).entries]
+    .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
+    .slice(0, TEASER_LIMIT);
 
   const scrollByCard = (dir: 1 | -1) => {
     trackRef.current?.scrollBy({ left: dir * 344, behavior: "smooth" });
@@ -97,6 +102,14 @@ export default function JournalTeaser() {
       ) : (
         <p className="journal-teaser-empty">First entries coming soon.</p>
       )}
+
+      <Link href="/journal" className="donation-cta donation-cta-secondary journal-teaser-more">
+        <span className="donation-cta-fill" aria-hidden="true" />
+        <span className="donation-cta-label">Read more</span>
+        <span className="donation-cta-circle" aria-hidden="true">
+          <span className="donation-cta-arrow">&#8594;</span>
+        </span>
+      </Link>
     </section>
   );
 }

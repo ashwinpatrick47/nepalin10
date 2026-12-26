@@ -33,8 +33,10 @@ const EMBERS = [
 ];
 
 // Goes to /donate (total, trust notes, then the charity's fundraiser),
-// like every other Donate button on the site — see DonateButton.
-const DONATION_LABEL = `Donate to ${RUN.charity}`;
+// like every other Donate button on the site — see DonateButton. Labelled
+// "Learn more" rather than "Donate to ..." since this button itself only
+// lands on our own /donate page, not the charity's actual fundraiser.
+const DONATION_LABEL = "Learn more";
 
 // Everything defaults to the homepage section. /donate passes its own
 // kicker, heading lines, body, buttons and footnote, and gets the same

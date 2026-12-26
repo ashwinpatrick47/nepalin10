@@ -26,7 +26,10 @@ const trail = [];
 // it back to 0 there IS the reset — there's no separate reset control.
 let distanceOffsetMeters = 0;
 
-app.use(express.json());
+// Captures the exact raw bytes of every request body alongside Express's
+// normal JSON parsing — needed only by the Resend webhook below, whose
+// signature is computed over the raw payload, not the re-serialized object.
+app.use(express.json({ verify: (req, res, buf) => { req.rawBody = buf; } }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // The tracker's root sends visitors to the main website; the website's
@@ -212,6 +215,74 @@ app.get('/api/bridge-status', async (req, res) => {
   } catch (err) {
     res.status(502).json({ error: 'could not reach bridge', detail: err.message });
   }
+});
+
+// --- Email delivery monitoring --------------------------------------------
+// Resend only shows bounce/complaint/delivery events in its own dashboard
+// logs, buried behind a date-range filter (the exact thing that made last
+// time's "did my friend get the email" impossible to answer quickly). This
+// receives those events in real time instead, so a bad address shows up the
+// moment someone subscribes or the moment a broadcast goes out — not only
+// when someone thinks to go dig through Resend's UI.
+//
+// Set up once in the Resend dashboard: Webhooks -> Add Endpoint -> URL =
+// this service's own https://<service>.onrender.com/api/email-webhook,
+// events = email.delivered, email.bounced, email.complained, email.delivery_delayed.
+// That screen hands you a signing secret (starts "whsec_") -- set it here as
+// RESEND_WEBHOOK_SECRET, or every event is rejected as unverified below.
+const RESEND_WEBHOOK_SECRET = process.env.RESEND_WEBHOOK_SECRET;
+const MAX_EMAIL_EVENTS = 200;
+const emailEvents = [];
+
+function verifyResendWebhook(req) {
+  if (!RESEND_WEBHOOK_SECRET) return false;
+  const svixId = req.header('svix-id');
+  const svixTimestamp = req.header('svix-timestamp');
+  const svixSignature = req.header('svix-signature');
+  if (!svixId || !svixTimestamp || !svixSignature || !req.rawBody) return false;
+
+  const secretBytes = Buffer.from(RESEND_WEBHOOK_SECRET.split('_')[1], 'base64');
+  const signedContent = `${svixId}.${svixTimestamp}.${req.rawBody}`;
+  const expected = crypto.createHmac('sha256', secretBytes).update(signedContent).digest('base64');
+
+  // The header can carry several "v1,<sig>" entries (key rotation) --
+  // matching any one of them is a valid signature.
+  return svixSignature
+    .split(' ')
+    .some((entry) => {
+      const [, sig] = entry.split(',');
+      if (!sig) return false;
+      const a = Buffer.from(sig);
+      const b = Buffer.from(expected);
+      return a.length === b.length && crypto.timingSafeEqual(a, b);
+    });
+}
+
+app.post('/api/email-webhook', (req, res) => {
+  if (!verifyResendWebhook(req)) {
+    return res.status(401).json({ error: 'invalid signature' });
+  }
+  const { type, data, created_at } = req.body || {};
+  emailEvents.unshift({
+    type,
+    email: data?.to?.[0] || data?.email,
+    subject: data?.subject,
+    at: created_at || new Date().toISOString(),
+  });
+  if (emailEvents.length > MAX_EMAIL_EVENTS) emailEvents.length = MAX_EMAIL_EVENTS;
+  res.json({ ok: true });
+});
+
+// Surfaces the same events for a plain check from /admin or a curl -- see
+// which addresses actually failed, instead of needing to open Resend at all.
+app.get('/api/email-health', (req, res) => {
+  const problems = emailEvents.filter((e) => e.type === 'email.bounced' || e.type === 'email.complained');
+  res.json({
+    configured: Boolean(RESEND_WEBHOOK_SECRET),
+    totalEvents: emailEvents.length,
+    problems,
+    recent: emailEvents.slice(0, 20),
+  });
 });
 
 // Same password-gated, token-backed write as /api/update-livetrack, but for

@@ -1,10 +1,16 @@
-import { RUN } from "@/lib/run";
-import type { ReactNode } from "react";
+"use client";
 
-// Plain <details>/<summary>: every answer is in the prerendered HTML (so
-// search engines and AI assistants can read it), opens without JavaScript,
-// and works with the keyboard out of the box. Each answer leads with one
-// sentence that stands on its own, since that is the part that gets quoted.
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { RUN } from "@/lib/run";
+
+// Ported from Framer's FAQs component (framer.com/m/FAQs-2cVV): a rounded
+// "pill group" accordion where only one row is open at a time, with the
+// same spring (damping:60, stiffness:500, mass:1) driving the height
+// change. Unlike the source component this stays a real button with
+// aria-expanded/aria-controls rather than a details/summary pair, since
+// opening it now needs JS either way for the height-spring animation.
 const FAQS: readonly { q: string; a: ReactNode }[] = [
   {
     q: "When does the run start and finish?",
@@ -61,7 +67,11 @@ const FAQS: readonly { q: string; a: ReactNode }[] = [
   },
 ];
 
+const FAQ_SPRING = { type: "spring", damping: 60, stiffness: 500, mass: 1 } as const;
+
 export default function DonateFAQ() {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
   return (
     <section className="donate-faq" id="faq" aria-labelledby="donate-faq-heading">
       <span className="narrative-kicker">Questions</span>
@@ -69,15 +79,42 @@ export default function DonateFAQ() {
         Before you give
       </h2>
       <div className="donate-faq-list">
-        {FAQS.map((item) => (
-          <details className="donate-faq-item" key={item.q}>
-            <summary>
-              <h3>{item.q}</h3>
-              <span className="donate-faq-icon" aria-hidden="true" />
-            </summary>
-            <p>{item.a}</p>
-          </details>
-        ))}
+        {FAQS.map((item, i) => {
+          const isOpen = openIndex === i;
+          return (
+            <div className="donate-faq-item" data-open={isOpen} key={item.q}>
+              <button
+                type="button"
+                className="donate-faq-trigger"
+                aria-expanded={isOpen}
+                aria-controls={`donate-faq-panel-${i}`}
+                onClick={() => setOpenIndex(isOpen ? null : i)}
+              >
+                <h3>{item.q}</h3>
+                <span className="donate-faq-icon-chip" aria-hidden="true">
+                  <span className="donate-faq-icon" />
+                </span>
+              </button>
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    id={`donate-faq-panel-${i}`}
+                    role="region"
+                    aria-labelledby={`donate-faq-panel-${i}`}
+                    className="donate-faq-panel"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={FAQ_SPRING}
+                    style={{ overflow: "hidden" }}
+                  >
+                    <p>{item.a}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        })}
       </div>
     </section>
   );

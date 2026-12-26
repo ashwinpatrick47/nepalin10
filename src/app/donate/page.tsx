@@ -6,13 +6,12 @@ import AnimatedStats from "@/components/AnimatedStats";
 import { CinematicTextReveal } from "@/components/CinematicImageScroll";
 import DonateButton from "@/components/DonateButton";
 import DonateFAQ from "@/components/DonateFAQ";
+import DonateGiveReveal from "@/components/DonateGiveReveal";
 import DonateProgressLine from "@/components/DonateProgressLine";
-import DonateRaisedIntro from "@/components/DonateRaisedIntro";
 import FloatingAnimation from "@/components/FloatingAnimation";
 import Footer from "@/components/Footer";
 import { HeroActions } from "@/components/PageHero";
 import RevealCard from "@/components/RevealCard";
-import SceneTone from "@/components/SceneTone";
 import TextStagger from "@/components/TextStagger";
 import { DONATE_URL, RUN, SITE_URL } from "@/lib/run";
 import { getDonateTotal, REFRESH_SECONDS } from "@/lib/donateTotal";
@@ -86,8 +85,6 @@ export default async function DonatePage() {
 
   return (
     <main className="donate-page">
-      <SceneTone lightAfter=".donate-raised" darkAfter=".donate-faq" />
-
       {/* This page's own title card — flat black, one word, in the brand
           pink. Deliberately NOT <PageHero>: that's the homepage's pinned
           Himalaya-photo scroll window (220svh track, three parallax
@@ -110,17 +107,17 @@ export default async function DonatePage() {
       </section>
 
       <section className="story-content donate-story">
-        <DonateRaisedIntro
-          logo={
-            <a href={RUN.charityUrl} target="_blank" rel="noopener noreferrer" aria-label={`${RUN.charity} website`} className="donate-charity-logo">
+        <div className="donate-raised">
+          <RevealCard className="donate-charity-logo">
+            <a href={RUN.charityUrl} target="_blank" rel="noopener noreferrer" aria-label={`${RUN.charity} website`}>
               {/* Plain next/image, not SiteImage: this file is only in
                   /public, not on Cloudinary. Unoptimized so the browser gets
                   the sharp transparent WebP as-is (the optimizer re-encoded
                   it smaller and blurrier). */}
               <Image src="/images/logo/nhf-logo.webp" alt={`${RUN.charity} logo`} width={480} height={480} unoptimized />
             </a>
-          }
-        >
+          </RevealCard>
+          <TextStagger as="span" className="narrative-kicker" />
           <TextStagger
             as="h2"
             className="donation-heading"
@@ -130,9 +127,7 @@ export default async function DonatePage() {
               <em key="em">counts twice.</em>,
             ]}
           />
-        </DonateRaisedIntro>
 
-        <div className="donate-raised">
           <AnimatedStats
             ariaLabel="Fundraising totals"
             stats={[
@@ -142,7 +137,7 @@ export default async function DonatePage() {
             ]}
           />
 
-          <DonateProgressLine percent={percent} />
+          {/* <DonateProgressLine percent={percent} />
           <CinematicTextReveal className="donate-progress-note" delay={0.2}>
             <p>
               {total.live ? (
@@ -154,14 +149,16 @@ export default async function DonatePage() {
                 <>{percent}% of the target, as of {updatedLabel}.</>
               )}
             </p>
-          </CinematicTextReveal>
+          </CinematicTextReveal> */}
         </div>
 
-        {/* This page's own "give" moment — a big distance figure beside
-            the copy, not the homepage's self-drawing neon heart (that's
+        {/* This page's own "give" moment — a full-bleed photo behind
+            centered white text, the same shape as the homepage's Why Nepal
+            stage, not the homepage's self-drawing neon heart (that's
             Donation.tsx, kept for the homepage only; recycling its exact
-            signature visual here was the main "looks recycled" complaint). */}
-        <div className="donate-give" id="give">
+            signature visual here was the main "looks recycled" complaint)
+            and not the big distance figure this used to pair it with. */}
+        <DonateGiveReveal className="donate-give" id="give" mediaSrc="/images/himalaya-mountains.jpg">
           <div className="donate-give-copy">
             <TextStagger as="span" className="narrative-kicker" text="Give now" />
             <TextStagger
@@ -202,11 +199,7 @@ export default async function DonatePage() {
               securely by Stripe.
             </p>
           </div>
-          <div className="donate-give-figure" aria-hidden="true">
-            <span className="donate-give-number">{RUN.distance.split(" ")[0]}</span>
-            <span className="donate-give-unit">kilometres</span>
-          </div>
-        </div>
+        </DonateGiveReveal>
 
         <section className="donate-details" aria-labelledby="donate-details-heading">
           <div className="donate-details-copy">
@@ -220,18 +213,19 @@ export default async function DonatePage() {
             />
           </div>
 
-          <div className="why-nepal-bio-rows donate-glass-rows">
-            <RevealCard className="why-nepal-bio-row donate-glass" index={0}>
-              <TextStagger as="span" className="why-nepal-bio-label" text="Cause" />
+          <div className="donate-detail-list">
+            <RevealCard className="donate-detail-row" index={0}>
+              <span className="donate-detail-index" aria-hidden="true">01</span>
+              <TextStagger as="span" className="why-nepal-bio-label donate-detail-label" text="Cause" />
               <p className="donate-row-body">
                 Every donation funds {RUN.charity}&rsquo;s {RUN.cause}. The
                 goal is to screen {RUN.screeningGoal} people across Nepal.
               </p>
             </RevealCard>
 
-
-            <RevealCard className="why-nepal-bio-row donate-glass" index={1}>
-              <TextStagger as="span" className="why-nepal-bio-label" text="Companies" />
+            <RevealCard className="donate-detail-row" index={1}>
+              <span className="donate-detail-index" aria-hidden="true">02</span>
+              <TextStagger as="span" className="why-nepal-bio-label donate-detail-label" text="Companies" />
               <p className="donate-row-body">
                 To match your team&rsquo;s gifts or give as a business, email{" "}
                 <a className="donate-inline-link" href={`mailto:${RUN.contactEmail}`}>
@@ -240,7 +234,6 @@ export default async function DonatePage() {
                 .
               </p>
             </RevealCard>
-
           </div>
         </section>
 
@@ -253,11 +246,11 @@ export default async function DonatePage() {
             <p className="donate-share-body">
               Every share brings the next donor a step closer.
             </p>
-            <div className="socials-links-row">
+            <div className="donate-share-links">
               {SHARE_LINKS.map((link) => (
                 <a
                   key={link.label}
-                  className="socials-link"
+                  className="socials-link donate-share-link"
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"

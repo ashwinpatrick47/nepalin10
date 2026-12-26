@@ -49,35 +49,7 @@
 }
 .donate-story { margin-top:0; }
 
-/* Pinned hand-off before the totals: same full-bleed/sticky-track shape as
-   .story-image-expansion/.story-image-sticky (the Rahul-intro photo
-   further down the homepage) — not the homepage hero's own pin — just
-   driving opacity/blur/scale instead of a parallax image. The logo and the
-   heading share one grid cell (grid-area:1/1) so the heading surfaces in
-   exactly the spot the logo just held, not somewhere else on the screen. */
-/* 24svh of buffer: enough to hold the logo for a beat and give the
-   reveal/un-reveal thresholds (DonateRaisedIntro.tsx) room to sit well
-   apart, while only leaving a short stretch of static scroll afterward
-   before the pin releases into the metrics below. */
-.donate-raised-intro { position:relative; width:calc(100% + 12vw); height:124svh; margin-left:-6vw; background:#060908; }
-.donate-raised-intro-sticky { position:sticky; top:0; width:100%; height:100svh; overflow:hidden; display:grid; place-items:center; background:#060908; }
-.donate-raised-intro-mark,
-.donate-raised-intro-copy { grid-area:1/1; display:flex; flex-direction:column; align-items:center; text-align:center; padding:0 6vw; }
-/* Bigger than the page's usual heading size — this is the moment the logo
-   hands off to, so it should fill the same kind of presence on screen. */
-/* .donate-story .donation-heading below (equal specificity, later in this
-   file) was silently winning this tie and clamping the size back down —
-   chained with .donate-story here so this one always wins regardless of
-   source order. */
-/* Capped well below the DONATE hero's own size: that's a single six-letter
-   word, this is "Every kilometre"/"counts twice." — at the hero's scale
-   "KILOMETRE" alone runs off the right edge of the viewport instead of
-   wrapping (it's one unbreakable word), which is what actually made this
-   look off-centre — the box was centred the whole time, just wider than
-   the screen. This cap keeps even the longest single word on-screen at
-   ordinary desktop widths. */
-.donate-story .donate-raised-intro-copy .donation-heading { font-size:clamp(56px,7.5vw,128px); max-width:92vw; }
-.donate-raised { width:min(1120px,88vw); margin:5vh auto 0; display:flex; flex-direction:column; align-items:center; text-align:center; }
+.donate-raised { width:min(1120px,88vw); margin:12vh auto 0; display:flex; flex-direction:column; align-items:center; text-align:center; }
 .donate-raised .story-stats { width:100%; margin:8vh auto 0; border-top-color:color-mix(in srgb,rgba(242,243,239,.18) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.14) calc(var(--scene-t,0) * 100%)); border-bottom-color:color-mix(in srgb,rgba(242,243,239,.18) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.14) calc(var(--scene-t,0) * 100%)); }
 .donate-raised .story-stat-item { border-left-color:color-mix(in srgb,rgba(242,243,239,.18) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.14) calc(var(--scene-t,0) * 100%)); }
 .donate-raised .story-stat-item { min-width:0; padding:0 24px; }
@@ -87,57 +59,74 @@
 .donate-progress-note { margin-top:18px; }
 .donate-progress-note p { margin:0; color:color-mix(in srgb,rgba(242,243,239,.55) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.55) calc(var(--scene-t,0) * 100%)); font-size:13px; line-height:1.6; }
 
-/* "Give now": a big distance figure beside the copy, in place of the
-   homepage's self-drawing neon heart (Donation.tsx) — see the comment at
-   this section's call site in page.tsx for why. */
-.donate-give { width:min(1120px,88vw); margin:20vh auto; display:grid; grid-template-columns:1.1fr .9fr; gap:6vw; align-items:center; }
-.donate-give-copy { display:flex; flex-direction:column; align-items:flex-start; text-align:left; }
-.donate-give-copy .donation-ctas { justify-content:flex-start; }
-.donate-give-figure { display:flex; flex-direction:column; align-items:flex-end; text-align:right; }
-.donate-give-number { font-family:var(--font-primary); font-weight:700; font-size:clamp(90px,11vw,180px); line-height:.9; letter-spacing:-.03em; color:#ff0052; }
-.donate-give-unit { margin-top:8px; font-size:14px; letter-spacing:.3em; text-transform:uppercase; color:color-mix(in srgb,rgba(242,243,239,.55) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.55) calc(var(--scene-t,0) * 100%)); }
-@media (max-width:900px) {
-  .donate-give { grid-template-columns:1fr; gap:6vh; }
-  .donate-give-copy { align-items:center; text-align:center; }
-  .donate-give-copy .donation-ctas { justify-content:center; }
-  .donate-give-figure { align-items:center; text-align:center; order:-1; }
-}
+/* "Give now": a full-bleed photo behind the copy, the same shape as the
+   homepage's Why Nepal stage (image + scrim + centered white text), in
+   place of the homepage's self-drawing neon heart (Donation.tsx) — see the
+   comment at this section's call site in page.tsx for why. Breaks out of
+   .story-content's 6vw side padding the same way .story-image-expansion
+   does (width:+12vw, margin:-6vw, cancelling it exactly). */
+.donate-give { position:relative; overflow:hidden; width:calc(100% + 12vw); min-height:90vh; margin:20vh -6vw; padding:10vh 6vw; display:flex; align-items:center; justify-content:center; }
+.donate-give-media { position:absolute; inset:0; z-index:0; }
+.donate-give-media-inner { position:absolute; inset:-8% -8%; will-change:transform; }
+.donate-give-media-inner img { object-fit:cover; }
+.donate-give-scrim { position:absolute; inset:0; z-index:1; background:radial-gradient(ellipse at center,rgba(6,9,8,.78) 0%,rgba(6,9,8,.58) 48%,rgba(6,9,8,.32) 100%); pointer-events:none; }
+.donate-give-copy { position:relative; z-index:2; max-width:38em; display:flex; flex-direction:column; align-items:center; text-align:center; }
+.donate-give-copy .donation-ctas { justify-content:center; }
+/* The copy's usual colours blend with --scene-t for the page's flat light/
+   dark backgrounds; this section sits on a fixed dark photo instead, so
+   its text is pinned to the same light values the hero itself uses. */
+.donate-give-copy .donation-heading { color:#f2f3ef; }
+.donate-give-copy .donation-heading em { color:#ff2d78; }
+.donate-give-copy .donation-body { color:rgba(242,243,239,.86); }
+.donate-give-copy .donation-footnote { color:rgba(242,243,239,.62); }
+/* Same opaque wipe as .why-nepal-shutter: covers the section, then slides
+   fully off to the left once, the first time it scrolls into view. */
+.donate-give-shutter { position:absolute; inset:0; z-index:3; background:color-mix(in srgb,#060908 calc(100% - var(--scene-t,0) * 100%),#f5f6f1 calc(var(--scene-t,0) * 100%)); will-change:transform; }
 
 /* "Where your gift goes": the Foundation section's copy-left split, with
    the Why/How rows from Rahul's intro on the right. */
 .donate-details { width:min(1120px,88vw); margin:20vh auto; display:grid; grid-template-columns:.85fr 1fr; gap:6vw; align-items:start; }
-/* Heading holds in place while the cards scroll past, like the Foundation
-   section's copy beside its photo stack. */
-.donate-details-copy { position:sticky; top:16vh; }
+.donate-details-copy { position:static; }
 .donate-details .foundation-heading { margin-bottom:0; }
-.donate-details .why-nepal-bio-rows { justify-self:end; }
 .donate-details .draft-placeholder { margin:0; }
 .donate-details .draft-placeholder p { color:rgba(13,15,14,.7); }
 .donate-row-body { margin:0; }
 
-/* Each detail in a glass card: the floating nav pill's frosted recipe
-   (blur 20px, saturate 170%, hairline border) in its light form, since
-   this sits on the cream stretch. Frosted glass needs something behind it
-   to frost, so a soft pink bloom (the neon heart's colours) sits under the
-   stack. Fill and border still blend on --scene-t like everything else. */
-.donate-details .donate-glass-rows { position:relative; isolation:isolate; gap:16px; }
-.donate-glass-rows::before { content:""; position:absolute; z-index:-1; inset:-10% -8%; background:radial-gradient(42% 32% at 22% 28%,rgba(255,45,120,.30),transparent 70%),radial-gradient(38% 30% at 82% 72%,rgba(255,90,150,.26),transparent 70%),radial-gradient(30% 24% at 60% 12%,rgba(255,0,82,.14),transparent 70%); filter:blur(28px); pointer-events:none; }
-.donate-glass { grid-template-columns:120px 1fr; gap:0 32px; padding:28px 30px; border-radius:20px; background:color-mix(in srgb,rgba(255,255,255,.05) calc(100% - var(--scene-t,0) * 100%),rgba(255,255,255,.42) calc(var(--scene-t,0) * 100%)); border:1px solid color-mix(in srgb,rgba(255,255,255,.1) calc(100% - var(--scene-t,0) * 100%),rgba(255,255,255,.78) calc(var(--scene-t,0) * 100%)); -webkit-backdrop-filter:blur(20px) saturate(170%); backdrop-filter:blur(20px) saturate(170%); box-shadow:0 18px 40px -22px rgba(13,15,14,.28),inset 0 1px 0 rgba(255,255,255,.55); transition:border-color .3s ease,box-shadow .3s ease; }
-.donate-glass:hover { border-color:rgba(255,0,82,.35); box-shadow:0 22px 46px -22px rgba(255,0,82,.28),inset 0 1px 0 rgba(255,255,255,.55); }
-.donate-glass .draft-placeholder { padding:0; border:0; background:none; }
+/* Flat numbered editorial list — no glass/blur, divider lines between rows
+   in the same hairline colour .story-stats uses, index numerals styled
+   like a quiet running count rather than a headline figure. */
+.donate-detail-list { justify-self:end; width:100%; max-width:620px; display:flex; flex-direction:column; }
+.donate-detail-row { display:grid; grid-template-columns:48px 120px 1fr; gap:0 24px; align-items:start; padding:40px 0; border-top:1px solid color-mix(in srgb,rgba(242,243,239,.18) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.14) calc(var(--scene-t,0) * 100%)); }
+.donate-detail-list > .donate-detail-row:first-child { border-top:0; }
+.donate-detail-index { font:700 22px/1 var(--font-primary); letter-spacing:-.02em; color:color-mix(in srgb,rgba(242,243,239,.3) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.28) calc(var(--scene-t,0) * 100%)); font-variant-numeric:tabular-nums; }
+.donate-detail-label { margin-top:2px; }
 .donate-inline-link { color:#ff0052; text-decoration:underline; text-decoration-color:rgba(255,0,82,.4); text-underline-offset:3px; transition:text-decoration-color .25s ease; }
 .donate-inline-link:hover { text-decoration-color:#ff0052; }
 
-/* "Share the run": the Socials section's heading and racing-underline
-   links, on the dark stretch after the page turns back. */
+/* "Share the run": the Socials section's heading, on the dark stretch
+   after the page turns back, with the same "racing underline" link style
+   as the Socials section itself (.socials-link) — stretched full-bleed
+   and spaced evenly rather than the Socials row's own narrow centered
+   width, since this row is the whole point of the section. No resting
+   underline — same hover-only behaviour as Socials. */
 .donate-share { margin:22vh auto 14vh; }
 .donate-share .socials-heading { margin-bottom:24px; }
+/* CinematicTextReveal animates this wrapper in with a clip-path that ends
+   flush against its own content box — without bottom padding here, that
+   clip cuts off the links' underline pseudo-elements, which sit a few
+   pixels below the text (same reason .socials-stage carries its own
+   padding:6vh 0). */
+.donate-share-stage { padding-bottom:16px; }
 .donate-share-body { margin:0 auto 6vh; max-width:30em; color:rgba(242,243,239,.78); font-size:17px; line-height:1.8; }
-.donate-share .socials-links-row { margin:0 auto; }
+.donate-share-links { position:relative; width:calc(100% + 12vw); margin:0 -6vw; padding:0 6vw; display:flex; flex-wrap:wrap; justify-content:space-between; gap:20px 40px; }
+.donate-share-link { font-size:14px; }
 
 @media (max-width:700px) {
-  .donate-raised-intro { width:calc(100% + 40px); height:122svh; margin-left:-20px; }
-  .donate-story .donate-raised-intro-copy .donation-heading { font-size:clamp(36px,12vw,52px); max-width:92vw; }
+  /* .story-content's side padding drops to a fixed 20px here (see
+     globals.css), so the +12vw/-6vw breakout above would overshoot the
+     viewport edge — match it with the fixed-px version instead, same as
+     .story-image-expansion's own mobile override. */
+  .donate-give { width:calc(100% + 40px); margin:12vh -20px; padding:8vh 20px; min-height:80vh; }
   .donate-raised { width:100%; margin-top:8vh; }
   .donate-raised .story-stats { margin-top:5vh; }
   .donate-raised .story-stat-item { padding:30px 0; }
@@ -145,11 +134,14 @@
   .donate-raised .story-stat-item,.donate-raised .story-stat-item:first-child { border-top-color:color-mix(in srgb,rgba(242,243,239,.18) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.14) calc(var(--scene-t,0) * 100%)); }
   .donate-details { width:100%; margin:12vh auto; grid-template-columns:1fr; gap:6vh; }
   .donate-details-copy { position:static; }
-  .donate-details .why-nepal-bio-rows { justify-self:stretch; max-width:none; gap:14px; }
-  .donate-details .why-nepal-bio-row { grid-template-columns:1fr; gap:8px; }
-  .donate-glass { padding:22px 20px; border-radius:16px; }
+  .donate-detail-list { justify-self:stretch; max-width:none; }
+  .donate-detail-row { grid-template-columns:36px 1fr; gap:8px 16px; padding:28px 0; }
+  .donate-detail-index { grid-column:1; grid-row:1; }
+  .donate-detail-label { grid-column:2; grid-row:1; }
+  .donate-detail-row .donate-row-body { grid-column:1 / -1; grid-row:2; }
   .donate-share { margin:14vh auto 10vh; }
   .donate-share-body { font-size:16px; line-height:1.7; }
+  .donate-share-links { width:calc(100% + 40px); margin:0 -20px; padding:0 20px; justify-content:space-between; gap:20px 28px; }
 }
 
 /* Nepal Heart Foundation's emblem, pinned full-bleed ahead of the totals

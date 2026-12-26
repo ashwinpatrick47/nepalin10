@@ -19,11 +19,8 @@ import { TRACKER_URL, TRACKING_LIVE } from "@/components/trackerUrl";
 // source's bold "FUTER" wordmark instead of a small icon-and-label row.
 const QUICK_LINKS: readonly { label: string; href: string }[] = [
   { label: "Home", href: "#top" },
-  { label: "Foundation", href: "#foundation" },
+  { label: "Foundation", href: "https://nepalheart.org.np/" },
   { label: "Donate", href: "/donate" },
-  { label: "Our Partners", href: "#partners" },
-  { label: "Documentary", href: "#documentary" },
-  { label: "Creator of the website", href:"https://www.linkedin.com/in/ashwinpatrick/"},
   { label: "Journal", href: "/journal" },
   // Previously lived alone in the bottom credit row, where it read as an
   // orphaned, disconnected link rather than part of the site's navigation.
