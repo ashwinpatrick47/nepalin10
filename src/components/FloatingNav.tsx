@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { TRACKER_URL, TRACKING_LIVE } from "@/components/trackerUrl";
 
 // Native rebuild matching the real component's own spec, read straight out
@@ -179,7 +180,7 @@ export default function FloatingNav({
           {SECTIONS.map((item) => {
             const isActive = activeId === item.id;
             return (
-              <a
+              <Link
                 key={item.id}
                 href={hrefFor(item)}
                 aria-current={subpage && isActive ? "page" : undefined}
@@ -188,7 +189,7 @@ export default function FloatingNav({
               >
                 <Icon d={ICONS[item.id]} />
                 <span className="floating-nav-label">{item.label}</span>
-              </a>
+              </Link>
             );
           })}
         </div>
@@ -223,10 +224,10 @@ export default function FloatingNav({
       {menuOpen ? (
         <div className="floating-nav-panel" id="floating-nav-panel">
           {SECTIONS.map((item) => (
-            <a key={item.id} href={hrefFor(item)} onClick={goTo(item.id)}>
+            <Link key={item.id} href={hrefFor(item)} onClick={goTo(item.id)}>
               <Icon d={ICONS[item.id]} />
               {item.label}
-            </a>
+            </Link>
           ))}
           {TRACKING_LIVE ? (
             <a href={TRACKER_URL} onClick={() => setMenuOpen(false)}>

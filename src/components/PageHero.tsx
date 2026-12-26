@@ -10,10 +10,32 @@ import { TRACKER_URL, TRACKING_LIVE } from "@/components/trackerUrl";
 // moving at its own rate against the hero's scroll progress. Moved here
 // unchanged from himalayanParallax.tsx so the homepage and every other
 // page that opens on the Himalayas share one implementation.
-export function HeroLayers({ progress }: { progress: MotionValue<number> }) {
+export function HeroLayers({
+  progress,
+  photo,
+}: {
+  progress: MotionValue<number>;
+  // Swaps the Himalayan three-layer composite for a single full-bleed
+  // photo (still riding the same scroll-driven drift as the mountain
+  // layer) — for a page that needs its own hero image instead of the
+  // homepage's sky/mountains/monastery, e.g. /donate.
+  photo?: { src: string; alt: string };
+}) {
   const skyY = useTransform(progress, [0, 1], ["14vh", "34vh"]);
   const mountainY = useTransform(progress, [0, 0.18, 1], ["6vh", "0vh", "-45vh"]);
   const monasteryY = useTransform(progress, [0, 1], ["-1vh", "-104vh"]);
+
+  if (photo) {
+    return (
+      <div className="parallax-visuals">
+        <div className="parallax-layers">
+          <motion.div className="image-layer mountain-layer hero-photo-layer" style={{ y: mountainY }}>
+            <SiteImage src={photo.src} alt={photo.alt} fill priority sizes="100vw" />
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="parallax-visuals">
@@ -86,13 +108,23 @@ export function HeroActions({
         </span>
       )}
 
-      <a className="hero-donate-link" href={donateHref} {...externalProps}>
-        <span className="hero-donate-fill" aria-hidden="true" />
-        <span className="hero-donate-label">{donateLabel}</span>
-        <span className="hero-donate-circle" aria-hidden="true">
-          <span className="hero-donate-arrow">&#8594;</span>
-        </span>
-      </a>
+      {external ? (
+        <a className="hero-donate-link" href={donateHref} {...externalProps}>
+          <span className="hero-donate-fill" aria-hidden="true" />
+          <span className="hero-donate-label">{donateLabel}</span>
+          <span className="hero-donate-circle" aria-hidden="true">
+            <span className="hero-donate-arrow">&#8594;</span>
+          </span>
+        </a>
+      ) : (
+        <Link className="hero-donate-link" href={donateHref}>
+          <span className="hero-donate-fill" aria-hidden="true" />
+          <span className="hero-donate-label">{donateLabel}</span>
+          <span className="hero-donate-circle" aria-hidden="true">
+            <span className="hero-donate-arrow">&#8594;</span>
+          </span>
+        </Link>
+      )}
     </div>
   );
 }
@@ -112,6 +144,8 @@ export default function PageHero({
   tall = false,
   cta,
   children,
+  heroClassName = "",
+  heroPhoto,
 }: {
   kicker: ReactNode;
   title: ReactNode;
@@ -121,6 +155,11 @@ export default function PageHero({
   tall?: boolean;
   cta?: ReactNode;
   children?: ReactNode;
+  // Extra class on the hero section itself, for a page that needs to
+  // restyle or re-skin its own hero (e.g. "donate-hero") without touching
+  // every other page that uses this component.
+  heroClassName?: string;
+  heroPhoto?: { src: string; alt: string };
 }) {
   const sceneRef = useRef<HTMLElement>(null);
   // The tall hero tracks the same range as the homepage's (pinned until
@@ -136,7 +175,7 @@ export default function PageHero({
     <section
       id="top"
       ref={sceneRef}
-      className={`parallax-header page-hero${tall ? " page-hero-tall" : ""}`}
+      className={`parallax-header page-hero${tall ? " page-hero-tall" : ""}${heroClassName ? ` ${heroClassName}` : ""}`}
     >
       <header className="site-header">
         <div className="site-header-center">
@@ -172,7 +211,7 @@ export default function PageHero({
       {intro ? <p className="hero-intro">{intro}</p> : null}
       {children}
 
-      <HeroLayers progress={scrollYProgress} />
+      <HeroLayers progress={scrollYProgress} photo={heroPhoto} />
     </section>
   );
 }

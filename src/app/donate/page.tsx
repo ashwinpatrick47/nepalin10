@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
+import SiteImage from "@/components/SiteImage";
 import AnimatedStats from "@/components/AnimatedStats";
 import { CinematicTextReveal } from "@/components/CinematicImageScroll";
 import DonateButton from "@/components/DonateButton";
 import DonateFAQ from "@/components/DonateFAQ";
 import DonateProgressLine from "@/components/DonateProgressLine";
-import Donation from "@/components/Donation";
-import FloatingNav from "@/components/FloatingNav";
+import DonateRaisedIntro from "@/components/DonateRaisedIntro";
+import FloatingAnimation from "@/components/FloatingAnimation";
 import Footer from "@/components/Footer";
-import PageHero, { HeroActions } from "@/components/PageHero";
+import { HeroActions } from "@/components/PageHero";
 import RevealCard from "@/components/RevealCard";
 import SceneTone from "@/components/SceneTone";
 import TextStagger from "@/components/TextStagger";
@@ -84,41 +86,41 @@ export default async function DonatePage() {
 
   return (
     <main className="donate-page">
-      <FloatingNav subpage active="donate" />
       <SceneTone lightAfter=".donate-raised" darkAfter=".donate-faq" />
 
-      <PageHero
-        tall
-        kicker="Give back"
-        title="DONATE"
-        nepali="दान"
-        actions={<HeroActions donateLabel="Give now" donateHref={DONATE_URL} external />}
-        intro={
-          <>
-            {money(total.raised)} {total.currencyCode} raised so far for {RUN.charity}.
-            <span className="hero-intro-facts">
-              <span>{RUN.dates}</span>
-              <span className="hero-intro-facts-sep" aria-hidden="true"> · </span>
-              <span>
-                {percent}% of the {money(total.target)} {total.currencyCode} target
-              </span>
-            </span>
-          </>
-        }
-      />
+      {/* This page's own title card — flat black, one word, in the brand
+          pink. Deliberately NOT <PageHero>: that's the homepage's pinned
+          Himalaya-photo scroll window (220svh track, three parallax
+          layers), and reusing that scroll mechanism here, even re-skinned,
+          was still "the mountain" under a coat of paint. This is a plain,
+          un-pinned section — no parallax, no shared hero machinery.
+          FloatingNav (the bottom pill) is deliberately not rendered here —
+          the logo mark above already links home, and the pill was landing
+          on top of whatever section happened to be in view underneath it. */}
+      <section className="donate-title-card">
+        <FloatingAnimation
+          className="donate-title-card-glow"
+          colorStops={["#ff2d78", "#8b2fff", "#ff2d78"]}
+        />
+        <Link href="/" aria-label="Nepal in 10 home" className="donate-title-card-mark">
+          <SiteImage src="/images/logo/rara.png" alt="" width={88} height={88} />
+        </Link>
+        <HeroActions donateLabel="Give now" donateHref={DONATE_URL} external />
+        <h1>DONATE</h1>
+      </section>
 
       <section className="story-content donate-story">
-        <div className="donate-raised">
-          <RevealCard className="donate-charity-logo">
-            <a href={RUN.charityUrl} target="_blank" rel="noopener noreferrer" aria-label={`${RUN.charity} website`}>
+        <DonateRaisedIntro
+          logo={
+            <a href={RUN.charityUrl} target="_blank" rel="noopener noreferrer" aria-label={`${RUN.charity} website`} className="donate-charity-logo">
               {/* Plain next/image, not SiteImage: this file is only in
                   /public, not on Cloudinary. Unoptimized so the browser gets
                   the sharp transparent WebP as-is (the optimizer re-encoded
                   it smaller and blurrier). */}
               <Image src="/images/logo/nhf-logo.webp" alt={`${RUN.charity} logo`} width={480} height={480} unoptimized />
             </a>
-          </RevealCard>
-          <TextStagger as="span" className="narrative-kicker" text="Raised so far" />
+          }
+        >
           <TextStagger
             as="h2"
             className="donation-heading"
@@ -128,7 +130,9 @@ export default async function DonatePage() {
               <em key="em">counts twice.</em>,
             ]}
           />
+        </DonateRaisedIntro>
 
+        <div className="donate-raised">
           <AnimatedStats
             ariaLabel="Fundraising totals"
             stats={[
@@ -153,23 +157,31 @@ export default async function DonatePage() {
           </CinematicTextReveal>
         </div>
 
-        <Donation
-          id="give"
-          kicker="Give now"
-          lines={[
-            `Run ${RUN.distance}`,
-            <em key="em">with Rahul.</em>,
-          ]}
-          body={
-            <>
-              {RUN.runner} runs the {RUN.highway} across Nepal, west to east,
-              from {RUN.dates}. Every donation goes to {RUN.charity}{" "}
-              through the charity&rsquo;s own fundraiser for the run, to fund{" "}
-              {RUN.cause} for {RUN.screeningGoal} people.
-            </>
-          }
-          ctas={
-            <>
+        {/* This page's own "give" moment — a big distance figure beside
+            the copy, not the homepage's self-drawing neon heart (that's
+            Donation.tsx, kept for the homepage only; recycling its exact
+            signature visual here was the main "looks recycled" complaint). */}
+        <div className="donate-give" id="give">
+          <div className="donate-give-copy">
+            <TextStagger as="span" className="narrative-kicker" text="Give now" />
+            <TextStagger
+              as="h2"
+              className="donation-heading"
+              startDelay={0.15}
+              lines={[
+                `Run ${RUN.distance}`,
+                <em key="em">with Rahul.</em>,
+              ]}
+            />
+            <CinematicTextReveal className="donation-body" delay={0.3}>
+              <p>
+                {RUN.runner} runs the {RUN.highway} across Nepal, west to east,
+                from {RUN.dates}. Every donation goes to {RUN.charity}{" "}
+                through the charity&rsquo;s own fundraiser for the run, to fund{" "}
+                {RUN.cause} for {RUN.screeningGoal} people.
+              </p>
+            </CinematicTextReveal>
+            <div className="donation-ctas">
               <DonateButton label="Give now" external />
               <a
                 className="donation-cta donation-cta-secondary"
@@ -183,16 +195,18 @@ export default async function DonatePage() {
                   <span className="donation-cta-arrow">&#8594;</span>
                 </span>
               </a>
-            </>
-          }
-          footnote={
-            <>
+            </div>
+            <p className="donation-footnote">
               You&rsquo;ll complete your gift on {RUN.charity}&rsquo;s
               fundraiser page at WhyDonate, where payments are processed
               securely by Stripe.
-            </>
-          }
-        />
+            </p>
+          </div>
+          <div className="donate-give-figure" aria-hidden="true">
+            <span className="donate-give-number">{RUN.distance.split(" ")[0]}</span>
+            <span className="donate-give-unit">kilometres</span>
+          </div>
+        </div>
 
         <section className="donate-details" aria-labelledby="donate-details-heading">
           <div className="donate-details-copy">

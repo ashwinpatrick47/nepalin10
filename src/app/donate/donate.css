@@ -5,20 +5,103 @@
    where the page turns light (see SceneTone) blend on --scene-t, the same
    way .why-nepal-bio does for the stats it hosts. */
 
-/* Totals, on the dark stretch right after the hero. */
-.donate-raised { width:min(1120px,88vw); margin:12vh auto 0; display:flex; flex-direction:column; align-items:center; text-align:center; }
+/* The hero: a plain, un-pinned title card — flat black, one giant word in
+   the brand pink. Deliberately not built on <PageHero>/.parallax-header
+   (the homepage's pinned Himalaya scroll window) — see the comment at its
+   call site in page.tsx. Since .story-content's margin-top:-100svh exists
+   only to slide content up under that pinned hero's sticky window, it's
+   cancelled below for this page (.donate-story): there's nothing pinned
+   here for it to tuck under. */
+.donate-title-card { position:relative; min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#060908; padding:0 4vw; overflow:hidden; }
+/* The ported Framer "Floating Animation" aurora/glow, filling the whole
+   hero — as supplied, just recoloured: brand pink at both edges, a vivid
+   violet in the centre (where the word sits) — one saturated magenta-to-
+   violet system throughout, rather than a dark/muted stop that broke the
+   vibrancy. It fades in on its own rather than snapping on with the page,
+   since it's the first thing the eye lands on. */
+.donate-title-card-glow { position:absolute; inset:0; z-index:0; animation:donateGlowIn 1.6s ease-out both; }
+/* Same size/placement as the homepage's own mark (.hero-rara-mark). */
+.donate-title-card-mark { position:absolute; top:20px; left:4vw; z-index:3; display:block; width:88px; opacity:.9; }
+.donate-title-card-mark img { display:block; width:100%; height:auto; }
+/* A soft dark halo sat directly behind the word, not a scrim over the
+   whole hero — the word is vertically centred, so it can land on any part
+   of the glow's own gradient; keeps it legible wherever that lands without
+   dimming the glow everywhere else. */
+.donate-title-card h1 { position:relative; z-index:2; margin:0; text-align:center; font-family:var(--font-primary); font-weight:700; font-size:clamp(90px,16vw,240px); line-height:.86; letter-spacing:-.04em; color:#ff0052; text-shadow:0 0 70px rgba(255,0,82,.4); }
+.donate-title-card h1::before { content:""; position:absolute; z-index:-1; inset:-20% -8%; background:radial-gradient(ellipse at center, rgba(6,9,8,.5) 0%, rgba(6,9,8,.22) 45%, rgba(6,9,8,0) 72%); }
+/* A stroke-outline "Give now" pill instead of the site's usual filled
+   gradient one, so the one button a first-time visitor sees here doesn't
+   look identical to every other page's. */
+.donate-title-card .hero-donate-link { background:rgba(6,9,8,.4); box-shadow:none; border:2px solid #ff0052; }
+.donate-title-card .hero-donate-fill { background:#ff0052; }
+.donate-title-card .hero-donate-label { color:#ff0052; }
+.donate-title-card .hero-donate-link:hover .hero-donate-label { color:#060908; }
+.donate-title-card .hero-donate-circle { background:#ff0052; color:#060908; }
+@keyframes donateTitleIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+@keyframes donateGlowIn { from { opacity:0; } to { opacity:1; } }
+/* A slow, quiet breathing in the glow behind the word — picked up from the
+   shader's own name ("floating"), not stacked on top of it. */
+@keyframes donateGlowPulse { 0%, 100% { text-shadow:0 0 70px rgba(255,0,82,.4); } 50% { text-shadow:0 0 110px rgba(255,0,82,.65); } }
+.donate-title-card h1 { animation:donateTitleIn .9s .1s cubic-bezier(.16,1,.3,1) both, donateGlowPulse 5s ease-in-out 1s infinite; }
+@media (prefers-reduced-motion:reduce) {
+  .donate-title-card h1 { animation:none; }
+  .donate-title-card-glow { animation:none; }
+}
+.donate-story { margin-top:0; }
+
+/* Pinned hand-off before the totals: same full-bleed/sticky-track shape as
+   .story-image-expansion/.story-image-sticky (the Rahul-intro photo
+   further down the homepage) — not the homepage hero's own pin — just
+   driving opacity/blur/scale instead of a parallax image. The logo and the
+   heading share one grid cell (grid-area:1/1) so the heading surfaces in
+   exactly the spot the logo just held, not somewhere else on the screen. */
+/* 24svh of buffer: enough to hold the logo for a beat and give the
+   reveal/un-reveal thresholds (DonateRaisedIntro.tsx) room to sit well
+   apart, while only leaving a short stretch of static scroll afterward
+   before the pin releases into the metrics below. */
+.donate-raised-intro { position:relative; width:calc(100% + 12vw); height:124svh; margin-left:-6vw; background:#060908; }
+.donate-raised-intro-sticky { position:sticky; top:0; width:100%; height:100svh; overflow:hidden; display:grid; place-items:center; background:#060908; }
+.donate-raised-intro-mark,
+.donate-raised-intro-copy { grid-area:1/1; display:flex; flex-direction:column; align-items:center; text-align:center; padding:0 6vw; }
+/* Bigger than the page's usual heading size — this is the moment the logo
+   hands off to, so it should fill the same kind of presence on screen. */
+/* .donate-story .donation-heading below (equal specificity, later in this
+   file) was silently winning this tie and clamping the size back down —
+   chained with .donate-story here so this one always wins regardless of
+   source order. */
+/* Capped well below the DONATE hero's own size: that's a single six-letter
+   word, this is "Every kilometre"/"counts twice." — at the hero's scale
+   "KILOMETRE" alone runs off the right edge of the viewport instead of
+   wrapping (it's one unbreakable word), which is what actually made this
+   look off-centre — the box was centred the whole time, just wider than
+   the screen. This cap keeps even the longest single word on-screen at
+   ordinary desktop widths. */
+.donate-story .donate-raised-intro-copy .donation-heading { font-size:clamp(56px,7.5vw,128px); max-width:92vw; }
+.donate-raised { width:min(1120px,88vw); margin:5vh auto 0; display:flex; flex-direction:column; align-items:center; text-align:center; }
 .donate-raised .story-stats { width:100%; margin:8vh auto 0; border-top-color:color-mix(in srgb,rgba(242,243,239,.18) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.14) calc(var(--scene-t,0) * 100%)); border-bottom-color:color-mix(in srgb,rgba(242,243,239,.18) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.14) calc(var(--scene-t,0) * 100%)); }
 .donate-raised .story-stat-item { border-left-color:color-mix(in srgb,rgba(242,243,239,.18) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.14) calc(var(--scene-t,0) * 100%)); }
-/* Sized to the column rather than the viewport alone: "$20,000" is about
-   3.7em wide, and at the homepage's size it overran its third of the row
-   at most widths. This keeps the widest figure inside its column (with its
-   padding) from 700px up to the 1120px cap. */
 .donate-raised .story-stat-item { min-width:0; padding:0 24px; }
 .donate-raised .story-stat-number { font-size:clamp(40px,calc(7.4vw - 14px),84px); color:color-mix(in srgb,#e8ebe3 calc(100% - var(--scene-t,0) * 100%),#0d0f0e calc(var(--scene-t,0) * 100%)); }
 .donate-progress-track { position:relative; width:100%; height:2px; margin-top:5vh; overflow:hidden; background:color-mix(in srgb,rgba(242,243,239,.14) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.14) calc(var(--scene-t,0) * 100%)); }
 .donate-progress-fill { position:absolute; inset:0 auto 0 0; display:block; background:#ff0052; box-shadow:0 0 10px rgba(255,0,82,.7); }
 .donate-progress-note { margin-top:18px; }
 .donate-progress-note p { margin:0; color:color-mix(in srgb,rgba(242,243,239,.55) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.55) calc(var(--scene-t,0) * 100%)); font-size:13px; line-height:1.6; }
+
+/* "Give now": a big distance figure beside the copy, in place of the
+   homepage's self-drawing neon heart (Donation.tsx) — see the comment at
+   this section's call site in page.tsx for why. */
+.donate-give { width:min(1120px,88vw); margin:20vh auto; display:grid; grid-template-columns:1.1fr .9fr; gap:6vw; align-items:center; }
+.donate-give-copy { display:flex; flex-direction:column; align-items:flex-start; text-align:left; }
+.donate-give-copy .donation-ctas { justify-content:flex-start; }
+.donate-give-figure { display:flex; flex-direction:column; align-items:flex-end; text-align:right; }
+.donate-give-number { font-family:var(--font-primary); font-weight:700; font-size:clamp(90px,11vw,180px); line-height:.9; letter-spacing:-.03em; color:#ff0052; }
+.donate-give-unit { margin-top:8px; font-size:14px; letter-spacing:.3em; text-transform:uppercase; color:color-mix(in srgb,rgba(242,243,239,.55) calc(100% - var(--scene-t,0) * 100%),rgba(13,15,14,.55) calc(var(--scene-t,0) * 100%)); }
+@media (max-width:900px) {
+  .donate-give { grid-template-columns:1fr; gap:6vh; }
+  .donate-give-copy { align-items:center; text-align:center; }
+  .donate-give-copy .donation-ctas { justify-content:center; }
+  .donate-give-figure { align-items:center; text-align:center; order:-1; }
+}
 
 /* "Where your gift goes": the Foundation section's copy-left split, with
    the Why/How rows from Rahul's intro on the right. */
@@ -53,6 +136,8 @@
 .donate-share .socials-links-row { margin:0 auto; }
 
 @media (max-width:700px) {
+  .donate-raised-intro { width:calc(100% + 40px); height:122svh; margin-left:-20px; }
+  .donate-story .donate-raised-intro-copy .donation-heading { font-size:clamp(36px,12vw,52px); max-width:92vw; }
   .donate-raised { width:100%; margin-top:8vh; }
   .donate-raised .story-stats { margin-top:5vh; }
   .donate-raised .story-stat-item { padding:30px 0; }
@@ -67,12 +152,13 @@
   .donate-share-body { font-size:16px; line-height:1.7; }
 }
 
-/* Nepal Heart Foundation's emblem above the totals (client request). */
-.donate-charity-logo { margin-bottom:40px; }
-.donate-charity-logo a { display:block; width:clamp(170px,17vw,240px); border-radius:50%; transition:transform .5s cubic-bezier(.5,0,.2,1),filter .5s ease; filter:drop-shadow(0 18px 40px rgba(0,0,0,.5)) drop-shadow(0 0 28px rgba(255,255,255,.08)); }
-.donate-charity-logo a:hover { transform:translateY(-3px) scale(1.03); }
+/* Nepal Heart Foundation's emblem, pinned full-bleed ahead of the totals
+   (client request) — its own moment on screen before it blurs away into
+   the heading, without dominating the whole viewport. */
+.donate-charity-logo { display:block; width:min(42vmin,400px); border-radius:50%; transition:filter .5s ease; filter:drop-shadow(0 30px 70px rgba(0,0,0,.55)) drop-shadow(0 0 50px rgba(255,255,255,.08)); }
+.donate-charity-logo:hover { filter:drop-shadow(0 30px 70px rgba(0,0,0,.55)) drop-shadow(0 0 60px rgba(255,255,255,.16)); }
 .donate-charity-logo img { display:block; width:100%; height:auto; }
-@media (max-width:700px) { .donate-charity-logo a { width:min(46vw,180px); } .donate-charity-logo { margin-bottom:32px; } }
+@media (max-width:700px) { .donate-charity-logo { width:min(58vw,260px); } }
 
 /* Bigger main headings on this page (client request). */
 .donate-story .donation-heading,

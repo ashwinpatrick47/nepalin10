@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { TRACKER_URL, TRACKING_LIVE } from "@/components/trackerUrl";
 
@@ -109,28 +110,34 @@ export default function Footer() {
           <div className="site-footer-columns">
             <div className="site-footer-column">
               <span className="site-footer-column-title">Quick Links</span>
-              {QUICK_LINKS.map((link) => (
-                <a
-                  key={link.label}
-                  href={!onHome && link.href.startsWith("#") ? `/${link.href}` : link.href}
-                  onClick={
-                    onHome && link.href.startsWith("#")
-                      ? (event) => {
-                          // Lenis (smooth-scroll) already listens for anchor
-                          // clicks on its own and animates the scroll — it
-                          // never calls preventDefault itself, so the
-                          // browser's native jump-and-append-#hash-to-the-
-                          // URL behavior was firing right alongside it. This
-                          // only stops that default navigation; Lenis's own
-                          // listener still runs the actual smooth scroll.
-                          event.preventDefault();
-                        }
-                      : undefined
-                  }
-                >
-                  {link.label}
-                </a>
-              ))}
+              {QUICK_LINKS.map((link) => {
+                const href = !onHome && link.href.startsWith("#") ? `/${link.href}` : link.href;
+                const onClick =
+                  onHome && link.href.startsWith("#")
+                    ? (event: React.MouseEvent) => {
+                        // Lenis (smooth-scroll) already listens for anchor
+                        // clicks on its own and animates the scroll — it
+                        // never calls preventDefault itself, so the
+                        // browser's native jump-and-append-#hash-to-the-
+                        // URL behavior was firing right alongside it. This
+                        // only stops that default navigation; Lenis's own
+                        // listener still runs the actual smooth scroll.
+                        event.preventDefault();
+                      }
+                    : undefined;
+                if (href.startsWith("http")) {
+                  return (
+                    <a key={link.label} href={href} target="_blank" rel="noopener noreferrer">
+                      {link.label}
+                    </a>
+                  );
+                }
+                return (
+                  <Link key={link.label} href={href} onClick={onClick}>
+                    {link.label}
+                  </Link>
+                );
+              })}
             </div>
 
             <div className="site-footer-column">
