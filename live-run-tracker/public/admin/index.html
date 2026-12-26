@@ -11,8 +11,8 @@
   .choices { display: flex; gap: 12px; margin-top: 24px; }
   .choice { flex: 1; padding: 16px; border: 1px solid #ccc; border-radius: 8px; background: none; font-size: 1rem; cursor: pointer; }
   .choice.active { border-color: #1a7f37; background: #f0fdf4; }
-  #github-panel, #password-panel { margin-top: 24px; display: none; }
-  #github-panel.show, #password-panel.show { display: block; }
+  #github-panel, #password-panel, #journal-panel { margin-top: 24px; display: none; }
+  #github-panel.show, #password-panel.show, #journal-panel.show { display: block; }
   a.button { display: block; text-align: center; padding: 12px; border-radius: 6px; background: #24292f; color: white; text-decoration: none; }
   label { display: block; margin-top: 16px; font-size: 0.95rem; }
   input { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; }
@@ -32,6 +32,7 @@
   <div class="choices">
     <button class="choice" id="choose-github">Login with GitHub</button>
     <button class="choice" id="choose-password">Login with password</button>
+    <button class="choice" id="choose-journal">Add press coverage</button>
   </div>
 
   <div id="github-panel">
@@ -79,9 +80,48 @@
     <p id="status"></p>
   </div>
 
+  <div id="journal-panel">
+    <p class="hint">For a PR agency or anyone publishing a press/blog link — no GitHub account needed.</p>
+
+    <form id="journal-pwd-step">
+      <label>Password
+        <input type="password" name="password" required autocomplete="current-password" />
+      </label>
+      <button type="submit">Continue</button>
+      <p id="journal-pwd-status"></p>
+    </form>
+
+    <form id="journal-form" class="hidden-step">
+      <label>Title
+        <input type="text" name="title" placeholder="Article headline" required />
+      </label>
+      <label>Outlet
+        <input type="text" name="outlet" placeholder="e.g. The Kathmandu Post" required />
+      </label>
+      <label>Link
+        <input type="text" name="url" placeholder="https://..." required />
+      </label>
+      <div class="hint">The original article — this is where the card goes when clicked. The photo is pulled automatically from this page; today's date is used automatically too.</div>
+      <label>Excerpt
+        <input type="text" name="excerpt" placeholder="One or two sentences shown on the card" required />
+      </label>
+      <button type="submit">Publish entry</button>
+      <a href="#" id="journal-start-over" class="hint">← wrong password entered, start over</a>
+      <p id="journal-status"></p>
+    </form>
+  </div>
+
   <script>
-    const panels = { github: document.getElementById('github-panel'), password: document.getElementById('password-panel') };
-    const buttons = { github: document.getElementById('choose-github'), password: document.getElementById('choose-password') };
+    const panels = {
+      github: document.getElementById('github-panel'),
+      password: document.getElementById('password-panel'),
+      journal: document.getElementById('journal-panel'),
+    };
+    const buttons = {
+      github: document.getElementById('choose-github'),
+      password: document.getElementById('choose-password'),
+      journal: document.getElementById('choose-journal'),
+    };
     function choose(name) {
       for (const key in panels) {
         panels[key].classList.toggle('show', key === name);
@@ -90,6 +130,7 @@
     }
     buttons.github.addEventListener('click', () => choose('github'));
     buttons.password.addEventListener('click', () => choose('password'));
+    buttons.journal.addEventListener('click', () => choose('journal'));
 
     // Two steps: the password is checked on its own first (so a typo is
     // caught right away), and only once it's accepted does the rest of the
@@ -358,6 +399,97 @@
       } catch (err) {
         status.textContent = 'Error: ' + err.message;
         status.style.color = '#c00';
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    // Same two-step pattern as the password panel above (password checked
+    // on its own first), kept as its own independent flow rather than
+    // reusing verifiedPassword from the tracker panel — a PR agency filling
+    // this in has no reason to ever see the tracker's fields.
+    let journalVerifiedPassword = null;
+    const journalPwdStep = document.getElementById('journal-pwd-step');
+    const journalForm = document.getElementById('journal-form');
+    const journalPwdStatus = document.getElementById('journal-pwd-status');
+    const journalStatus = document.getElementById('journal-status');
+    const journalStartOver = document.getElementById('journal-start-over');
+
+    journalPwdStep.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = journalPwdStep.querySelector('button[type="submit"]');
+      button.disabled = true;
+      journalPwdStatus.textContent = 'Checking…';
+      journalPwdStatus.style.color = '';
+      const password = new FormData(journalPwdStep).get('password');
+      try {
+        const res = await fetch('/api/check-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        });
+        if (res.ok) {
+          journalVerifiedPassword = password;
+          journalPwdStatus.textContent = '';
+          journalPwdStep.classList.add('hidden-step');
+          journalForm.classList.remove('hidden-step');
+        } else {
+          const body = await res.json().catch(() => ({}));
+          journalPwdStatus.textContent = res.status === 401 ? 'Wrong password.' : 'Error: ' + (body.error || res.status);
+          journalPwdStatus.style.color = '#c00';
+        }
+      } catch (err) {
+        journalPwdStatus.textContent = 'Error: ' + err.message;
+        journalPwdStatus.style.color = '#c00';
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    journalStartOver.addEventListener('click', (e) => {
+      e.preventDefault();
+      journalVerifiedPassword = null;
+      journalForm.reset();
+      journalForm.classList.add('hidden-step');
+      journalPwdStep.reset();
+      journalPwdStep.classList.remove('hidden-step');
+      journalStatus.textContent = '';
+    });
+
+    journalForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = journalForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      journalStatus.textContent = 'Saving…';
+      journalStatus.style.color = '';
+      const fd = new FormData(journalForm);
+      const payload = {
+        password: journalVerifiedPassword,
+        title: fd.get('title').trim(),
+        outlet: fd.get('outlet').trim(),
+        url: fd.get('url').trim(),
+        excerpt: fd.get('excerpt').trim(),
+      };
+      try {
+        const res = await fetch('/api/add-journal-entry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          journalStatus.textContent = 'Error: ' + (body.error || res.status);
+          journalStatus.style.color = '#c00';
+          return;
+        }
+        journalForm.reset();
+        journalStatus.textContent = body.imageFound
+          ? 'Published! Takes 1-2 minutes to show on the site once it rebuilds.'
+          : "Published — but couldn't find a photo on that page, so it'll show a placeholder. Takes 1-2 minutes to show on the site once it rebuilds.";
+        journalStatus.style.color = '#1a7f37';
+      } catch (err) {
+        journalStatus.textContent = 'Error: ' + err.message;
+        journalStatus.style.color = '#c00';
       } finally {
         button.disabled = false;
       }

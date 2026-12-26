@@ -6,13 +6,30 @@ const REPO = 'ashwinpatrick47/nepalin10';
 const BRANCH = 'main';
 const API_BASE = process.env.GITHUB_API_BASE || 'https://api.github.com';
 
-async function writeJsonFile(token, filePath, data, message) {
-  const url = `${API_BASE}/repos/${REPO}/contents/${filePath}`;
-  const headers = {
+function githubHeaders(token) {
+  return {
     Authorization: `Bearer ${token}`,
     Accept: 'application/vnd.github+json',
     'User-Agent': 'live-run-tracker',
   };
+}
+
+// Used by addJournalEntry() below, which needs the file's current contents
+// (not just its sha) so it can append to the existing entries list instead
+// of overwriting it.
+async function readJsonFile(token, filePath) {
+  const url = `${API_BASE}/repos/${REPO}/contents/${filePath}?ref=${BRANCH}`;
+  const res = await fetch(url, { headers: githubHeaders(token) });
+  if (!res.ok) {
+    throw new Error(`GitHub read failed: ${res.status} ${await res.text()}`);
+  }
+  const current = await res.json();
+  return JSON.parse(Buffer.from(current.content, 'base64').toString('utf8'));
+}
+
+async function writeJsonFile(token, filePath, data, message) {
+  const url = `${API_BASE}/repos/${REPO}/contents/${filePath}`;
+  const headers = githubHeaders(token);
 
   const getRes = await fetch(`${url}?ref=${BRANCH}`, { headers });
   if (!getRes.ok) {
@@ -72,4 +89,27 @@ function updateTrailCheckpointFile(token, data) {
   );
 }
 
-module.exports = { updateLivetrackFile, updateSiteSettingsFile, updateRunStatusFile, updateTrailCheckpointFile };
+// Appends one entry to src/content/journal.json's "entries" list — the same
+// file Decap's "Journal (press coverage)" collection edits — so PR agencies
+// can publish a new press link with just a password, no GitHub login. Reads
+// the file fresh each time rather than caching it, since two people could
+// publish minutes apart.
+async function addJournalEntry(token, entry) {
+  const current = await readJsonFile(token, 'src/content/journal.json');
+  const entries = Array.isArray(current.entries) ? current.entries : [];
+  entries.push(entry);
+  return writeJsonFile(
+    token,
+    'src/content/journal.json',
+    { entries },
+    `Add journal entry via /admin: ${entry.title}`,
+  );
+}
+
+module.exports = {
+  updateLivetrackFile,
+  updateSiteSettingsFile,
+  updateRunStatusFile,
+  updateTrailCheckpointFile,
+  addJournalEntry,
+};

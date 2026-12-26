@@ -52,7 +52,7 @@ app.get('/api/location', (req, res) => {
 // content/livetrack.json straight to GitHub using a token only the site
 // owner holds (GITHUB_WRITE_TOKEN), so the commit is attributed to the owner,
 // not the person submitting the form.
-const { updateLivetrackFile, updateSiteSettingsFile, updateRunStatusFile, updateTrailCheckpointFile } = require('./github-write');
+const { updateLivetrackFile, updateSiteSettingsFile, updateRunStatusFile, updateTrailCheckpointFile, addJournalEntry } = require('./github-write');
 const UPDATE_PASSWORD = process.env.UPDATE_PASSWORD;
 const GITHUB_WRITE_TOKEN = process.env.GITHUB_WRITE_TOKEN;
 const LIVETRACK_URL_PATTERN = /^$|^https:\/\/livetrack\.garmin\.com\/session\/[0-9a-fA-F-]{36}\/token\/[0-9A-Fa-f]{16,64}\/?$/;
@@ -308,6 +308,85 @@ app.post('/api/update-site-settings', async (req, res) => {
     res.json({ ok: true });
   } catch (err) {
     console.error('update-site-settings failed:', err.message);
+    res.status(502).json({ error: 'GitHub write failed' });
+  }
+});
+
+// Pulls the article's own preview image (Open Graph, falling back to
+// Twitter's card tag) so whoever submits a journal entry never has to go
+// find and paste an image URL themselves — same image you'd see if you
+// pasted the link into Slack or iMessage. Best-effort: any failure (site
+// blocks bots, no tag present, timeout) just means the card falls back to
+// journal.json's own "no image" placeholder, same as leaving it blank
+// always has.
+async function fetchArticleImage(articleUrl) {
+  try {
+    const res = await fetch(articleUrl, {
+      signal: AbortSignal.timeout(8000),
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; nepalin10-journal-bot/1.0)' },
+    });
+    if (!res.ok) return null;
+    const html = await res.text();
+    const match =
+      html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i) ||
+      html.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i) ||
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']/i);
+    if (!match) return null;
+    return new URL(match[1], articleUrl).toString();
+  } catch {
+    return null;
+  }
+}
+
+// Same password-gated, token-backed write as /api/update-livetrack, but for
+// adding one entry to the "Journal (press coverage)" collection
+// (src/content/journal.json) — lets a PR agency publish a new blog/article
+// link with just a password, no GitHub account needed. Date is always
+// today (entries are meant to be added as coverage comes out, not
+// backdated) and the image is pulled automatically from the link itself —
+// see fetchArticleImage() above — so the form only asks for what a PR
+// agency actually knows: the headline, the outlet, the link, and a blurb.
+const JOURNAL_URL_PATTERN = /^https:\/\/.+/;
+app.post('/api/add-journal-entry', async (req, res) => {
+  if (!UPDATE_PASSWORD) {
+    return res.status(503).json({ error: 'not configured' });
+  }
+  const { password, title, outlet, url, excerpt } = req.body || {};
+  if (password !== UPDATE_PASSWORD) {
+    return res.status(401).json({ error: 'wrong password' });
+  }
+  if (!GITHUB_WRITE_TOKEN) {
+    return res.status(503).json({ error: 'not configured' });
+  }
+  if (typeof title !== 'string' || !title.trim()) {
+    return res.status(400).json({ error: 'title is required' });
+  }
+  if (typeof outlet !== 'string' || !outlet.trim()) {
+    return res.status(400).json({ error: 'outlet is required' });
+  }
+  if (typeof url !== 'string' || !JOURNAL_URL_PATTERN.test(url)) {
+    return res.status(400).json({ error: 'link must be a full https:// url' });
+  }
+  if (typeof excerpt !== 'string' || !excerpt.trim()) {
+    return res.status(400).json({ error: 'excerpt is required' });
+  }
+
+  const image = await fetchArticleImage(url);
+  const entry = {
+    title: title.trim(),
+    date: new Date().toISOString().slice(0, 10),
+    outlet: outlet.trim(),
+    url,
+    excerpt: excerpt.trim(),
+    ...(image ? { image } : {}),
+  };
+
+  try {
+    await addJournalEntry(GITHUB_WRITE_TOKEN, entry);
+    res.json({ ok: true, imageFound: Boolean(image) });
+  } catch (err) {
+    console.error('add-journal-entry failed:', err.message);
     res.status(502).json({ error: 'GitHub write failed' });
   }
 });
