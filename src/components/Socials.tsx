@@ -208,6 +208,7 @@ export default function Socials({ paused = false, onPhonePlay, onYoutubeLinkClic
               ref={videoRef}
               className="socials-phone-video"
               src="https://pub-4a50931df60f4c439b6752caaf2c2fc5.r2.dev/socials.mp4"
+              preload="none"
               loop
               playsInline
             />

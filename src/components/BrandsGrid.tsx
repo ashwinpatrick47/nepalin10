@@ -24,14 +24,25 @@ const SPONSORS: readonly { name: string; src: string }[] = [
   { name: "Injinji", src: "/images/logo/brands/injinji.png" },
 ];
 
+// The masks load the logo files directly, and several are 1-2 MB
+// originals (1500px+ PNGs) for a 150x56 slot. Raster logos go through
+// Next's image optimizer instead: a 384px WebP that keeps the alpha
+// channel the mask needs (384 is one of next/image's default sizes, so the
+// optimizer accepts it). SVGs aren't optimizer inputs and pass through.
+function maskSrc(src: string): string {
+  if (src.endsWith(".svg")) return src;
+  return `/_next/image?url=${encodeURIComponent(src)}&w=384&q=75`;
+}
+
 function LogoItem({ sponsor, hidden }: { sponsor: { name: string; src: string }; hidden?: boolean }) {
+  const url = maskSrc(sponsor.src);
   return (
     <div className="brands-logo-item" aria-label={sponsor.name} aria-hidden={hidden || undefined}>
       <span
         className="brands-logo-item-mask"
         style={{
-          maskImage: `url("${sponsor.src}")`,
-          WebkitMaskImage: `url("${sponsor.src}")`,
+          maskImage: `url("${url}")`,
+          WebkitMaskImage: `url("${url}")`,
         }}
       />
     </div>

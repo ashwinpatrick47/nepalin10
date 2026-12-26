@@ -11,10 +11,11 @@ import { RUN } from "@/lib/run";
 // change. Unlike the source component this stays a real button with
 // aria-expanded/aria-controls rather than a details/summary pair, since
 // opening it now needs JS either way for the height-spring animation.
-const FAQS: readonly { q: string; a: ReactNode }[] = [
+const FAQS: readonly { q: string; a: ReactNode; text: string }[] = [
   {
     q: "When does the run start and finish?",
     a: <>It starts on 16 January 2027 and finishes on 26 January 2027.</>,
+    text: "It starts on 16 January 2027 and finishes on 26 January 2027.",
   },
   {
     q: "What route does Rahul take?",
@@ -25,6 +26,7 @@ const FAQS: readonly { q: string; a: ReactNode }[] = [
         {RUN.dailyAverage} a day.
       </>
     ),
+    text: `He runs the ${RUN.highway} from ${RUN.startTown} in the far west to ${RUN.finishTown} in the east: ${RUN.distance} in ${RUN.days} days, ${RUN.dailyAverage} a day.`,
   },
   {
     q: "Which charity does the run support?",
@@ -35,6 +37,7 @@ const FAQS: readonly { q: string; a: ReactNode }[] = [
         screening {RUN.screeningGoal} people across Nepal.
       </>
     ),
+    text: `${RUN.charity}. Donations go through the charity’s own fundraiser for the run and fund ${RUN.cause}, with a goal of screening ${RUN.screeningGoal} people across Nepal.`,
   },
   {
     q: "How do I donate?",
@@ -45,6 +48,7 @@ const FAQS: readonly { q: string; a: ReactNode }[] = [
         are processed securely by Stripe.
       </>
     ),
+    text: `Use any Donate button on this site. It takes you to our donate page, then to ${RUN.charity}’s fundraiser on WhyDonate, where payments are processed securely by Stripe.`,
   },
   {
     q: "How can I follow the run live?",
@@ -54,6 +58,7 @@ const FAQS: readonly { q: string; a: ReactNode }[] = [
         Use the Track me button at the top of this page.
       </>
     ),
+    text: "Live tracking switches on when the run starts on 16 January 2027. Use the Track me button at the top of this page.",
   },
   {
     q: "How often is the total updated?",
@@ -64,8 +69,23 @@ const FAQS: readonly { q: string; a: ReactNode }[] = [
         the figure on WhyDonate.
       </>
     ),
+    text: "Automatically. The total on our donate page is read from the fundraiser itself every 15 minutes, so it’s always close to the figure on WhyDonate.",
   },
 ];
+
+// FAQPage structured data: the same questions and answers, as plain text,
+// so search engines and AI assistants can read them as Q&A pairs. The
+// accordion only renders an answer once it's opened, so without this the
+// answers aren't in the page's HTML at all.
+const FAQ_LD = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQS.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.text },
+  })),
+};
 
 const FAQ_SPRING = { type: "spring", damping: 60, stiffness: 500, mass: 1 } as const;
 
@@ -74,6 +94,10 @@ export default function DonateFAQ() {
 
   return (
     <section className="donate-faq" id="faq" aria-labelledby="donate-faq-heading">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_LD).replace(/</g, "\\u003c") }}
+      />
       <span className="narrative-kicker">Questions</span>
       <h2 className="donate-faq-heading" id="donate-faq-heading">
         Before you give
