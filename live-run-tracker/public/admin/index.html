@@ -25,6 +25,14 @@
   .hint { color: #666; font-size: 0.85rem; margin-top: 4px; }
   a.hint { display: block; text-decoration: none; }
   .hidden-step { display: none; }
+  .journal-entry-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eee; }
+  .journal-entry-info { flex: 1; min-width: 0; }
+  .journal-entry-title { font-weight: 600; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .journal-entry-meta { color: #666; font-size: 0.82rem; }
+  .journal-entry-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .journal-entry-actions button { padding: 6px 10px; font-size: 0.85rem; border: 1px solid #ccc; border-radius: 6px; background: none; cursor: pointer; }
+  .journal-entry-actions button:disabled { opacity: 0.4; cursor: default; }
+  .journal-entry-actions button.delete { border-color: #c00; color: #c00; }
 </style>
 </head>
 <body>
@@ -109,6 +117,12 @@
       <a href="#" id="journal-start-over" class="hint">← wrong password entered, start over</a>
       <p id="journal-status"></p>
     </form>
+
+    <div id="journal-list-wrap" class="hidden-step">
+      <div class="hint" style="margin:20px 0 10px;border-top:1px solid #e5e5e5;padding-top:14px;">Existing entries — use the arrows to reorder (top = first on the site), or delete one. Each change saves right away.</div>
+      <p id="journal-list-status" class="hint">Loading…</p>
+      <div id="journal-list"></div>
+    </div>
   </div>
 
   <script>
@@ -433,6 +447,8 @@
           journalPwdStatus.textContent = '';
           journalPwdStep.classList.add('hidden-step');
           journalForm.classList.remove('hidden-step');
+          journalListWrap.classList.remove('hidden-step');
+          loadJournalList();
         } else {
           const body = await res.json().catch(() => ({}));
           journalPwdStatus.textContent = res.status === 401 ? 'Wrong password.' : 'Error: ' + (body.error || res.status);
@@ -454,6 +470,9 @@
       journalPwdStep.reset();
       journalPwdStep.classList.remove('hidden-step');
       journalStatus.textContent = '';
+      journalListWrap.classList.add('hidden-step');
+      journalEntries = [];
+      journalList.innerHTML = '';
     });
 
     journalForm.addEventListener('submit', async (e) => {
@@ -487,6 +506,7 @@
           ? 'Published! Takes 1-2 minutes to show on the site once it rebuilds.'
           : "Published — but couldn't find a photo on that page, so it'll show a placeholder. Takes 1-2 minutes to show on the site once it rebuilds.";
         journalStatus.style.color = '#1a7f37';
+        loadJournalList();
       } catch (err) {
         journalStatus.textContent = 'Error: ' + err.message;
         journalStatus.style.color = '#c00';
@@ -494,6 +514,135 @@
         button.disabled = false;
       }
     });
+
+    // Reorder (move up/down) and delete, below the Publish form. Both just
+    // rearrange/trim the in-memory list and send the WHOLE list back —
+    // there's no separate move/delete endpoint — so the server never has to
+    // reconcile a partial change, and what's on screen always matches
+    // exactly what gets committed.
+    const journalListWrap = document.getElementById('journal-list-wrap');
+    const journalListStatus = document.getElementById('journal-list-status');
+    const journalList = document.getElementById('journal-list');
+    let journalEntries = [];
+    let journalListBusy = false;
+
+    async function loadJournalList() {
+      journalListStatus.textContent = 'Loading…';
+      journalListStatus.style.color = '';
+      try {
+        const res = await fetch('/api/journal-entries');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || res.status);
+        journalEntries = data.entries;
+        journalListStatus.textContent = journalEntries.length
+          ? ''
+          : 'No entries yet.';
+        renderJournalList();
+      } catch (err) {
+        journalListStatus.textContent = 'Could not load entries: ' + err.message;
+        journalListStatus.style.color = '#c00';
+      }
+    }
+
+    function renderJournalList() {
+      journalList.innerHTML = '';
+      journalEntries.forEach((entry, i) => {
+        const row = document.createElement('div');
+        row.className = 'journal-entry-row';
+
+        const info = document.createElement('div');
+        info.className = 'journal-entry-info';
+        const title = document.createElement('div');
+        title.className = 'journal-entry-title';
+        title.textContent = entry.title;
+        const meta = document.createElement('div');
+        meta.className = 'journal-entry-meta';
+        meta.textContent = entry.outlet + ' · ' + entry.date;
+        info.append(title, meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'journal-entry-actions';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.textContent = '▲';
+        upBtn.disabled = i === 0 || journalListBusy;
+        upBtn.addEventListener('click', () => moveJournalEntry(i, -1));
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.textContent = '▼';
+        downBtn.disabled = i === journalEntries.length - 1 || journalListBusy;
+        downBtn.addEventListener('click', () => moveJournalEntry(i, 1));
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'delete';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.disabled = journalListBusy;
+        deleteBtn.addEventListener('click', () => deleteJournalEntry(i));
+
+        actions.append(upBtn, downBtn, deleteBtn);
+        row.append(info, actions);
+        journalList.appendChild(row);
+      });
+    }
+
+    // Swaps locally and re-renders immediately (feels instant), then
+    // persists — if the save fails, the swap is undone and the error is
+    // shown, so the screen never claims an order that isn't actually saved.
+    async function moveJournalEntry(i, direction) {
+      const j = i + direction;
+      if (j < 0 || j >= journalEntries.length) return;
+      [journalEntries[i], journalEntries[j]] = [journalEntries[j], journalEntries[i]];
+      renderJournalList();
+      const ok = await persistJournalEntries('Order saved.');
+      if (!ok) {
+        [journalEntries[i], journalEntries[j]] = [journalEntries[j], journalEntries[i]];
+        renderJournalList();
+      }
+    }
+
+    async function deleteJournalEntry(i) {
+      const entry = journalEntries[i];
+      if (!window.confirm('Delete "' + entry.title + '"? This can\'t be undone from here.')) return;
+      const removed = journalEntries.splice(i, 1)[0];
+      renderJournalList();
+      const ok = await persistJournalEntries('Deleted.');
+      if (!ok) {
+        journalEntries.splice(i, 0, removed);
+        renderJournalList();
+      }
+    }
+
+    async function persistJournalEntries(successMessage) {
+      journalListBusy = true;
+      journalListStatus.textContent = 'Saving…';
+      journalListStatus.style.color = '';
+      try {
+        const res = await fetch('/api/save-journal-entries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: journalVerifiedPassword, entries: journalEntries }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          journalListStatus.textContent = 'Error: ' + (body.error || res.status);
+          journalListStatus.style.color = '#c00';
+          return false;
+        }
+        journalListStatus.textContent = successMessage + ' Takes 1-2 minutes to show on the site once it rebuilds.';
+        journalListStatus.style.color = '#1a7f37';
+        return true;
+      } catch (err) {
+        journalListStatus.textContent = 'Error: ' + err.message;
+        journalListStatus.style.color = '#c00';
+        return false;
+      } finally {
+        journalListBusy = false;
+        renderJournalList();
+      }
+    }
   </script>
 </body>
 </html>

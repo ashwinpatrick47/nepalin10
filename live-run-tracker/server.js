@@ -52,7 +52,7 @@ app.get('/api/location', (req, res) => {
 // content/livetrack.json straight to GitHub using a token only the site
 // owner holds (GITHUB_WRITE_TOKEN), so the commit is attributed to the owner,
 // not the person submitting the form.
-const { updateLivetrackFile, updateSiteSettingsFile, updateRunStatusFile, updateTrailCheckpointFile, addJournalEntry } = require('./github-write');
+const { updateLivetrackFile, updateSiteSettingsFile, updateRunStatusFile, updateTrailCheckpointFile, addJournalEntry, setJournalEntries } = require('./github-write');
 const UPDATE_PASSWORD = process.env.UPDATE_PASSWORD;
 const GITHUB_WRITE_TOKEN = process.env.GITHUB_WRITE_TOKEN;
 const LIVETRACK_URL_PATTERN = /^$|^https:\/\/livetrack\.garmin\.com\/session\/[0-9a-fA-F-]{36}\/token\/[0-9A-Fa-f]{16,64}\/?$/;
@@ -195,6 +195,25 @@ app.get('/api/livetrack-settings', async (req, res) => {
     });
   } catch (err) {
     res.status(502).json({ error: 'could not read livetrack settings' });
+  }
+});
+
+// Read-only, unauthenticated — same pattern as /api/site-settings above, for
+// src/content/journal.json. Lets /admin show the current list of entries so
+// a PR agency (or you) can reorder or delete one, without needing a GitHub
+// login to even see what's there — the list itself isn't secret, it's the
+// same thing already live on the site.
+const JOURNAL_SOURCE =
+  `https://raw.githubusercontent.com/${process.env.GITHUB_REPO || 'ashwinpatrick47/nepalin10'}/${process.env.GITHUB_BRANCH || 'main'}/src/content/journal.json`;
+
+app.get('/api/journal-entries', async (req, res) => {
+  try {
+    const r = await fetch(`${JOURNAL_SOURCE}?t=${Date.now()}`);
+    if (!r.ok && r.status !== 404) throw new Error(`upstream ${r.status}`);
+    const data = r.ok ? await r.json() : {};
+    res.json({ entries: Array.isArray(data.entries) ? data.entries : [] });
+  } catch (err) {
+    res.status(502).json({ error: 'could not read journal entries' });
   }
 });
 
@@ -387,6 +406,47 @@ app.post('/api/add-journal-entry', async (req, res) => {
     res.json({ ok: true, imageFound: Boolean(image) });
   } catch (err) {
     console.error('add-journal-entry failed:', err.message);
+    res.status(502).json({ error: 'GitHub write failed' });
+  }
+});
+
+// Overwrites the whole journal entries list with exactly what's sent —
+// backs the admin page's reorder (move up/down) and delete buttons, which
+// each just send back the full list already rearranged/trimmed on the
+// client, rather than a separate "move" or "delete" operation server-side.
+// Validated the same as a single add, so a corrupted or hand-crafted
+// request can't write something the site can't render.
+function isValidJournalEntry(entry) {
+  if (!entry || typeof entry !== 'object') return false;
+  if (typeof entry.title !== 'string' || !entry.title.trim()) return false;
+  if (typeof entry.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date)) return false;
+  if (typeof entry.outlet !== 'string' || !entry.outlet.trim()) return false;
+  if (typeof entry.url !== 'string' || !JOURNAL_URL_PATTERN.test(entry.url)) return false;
+  if (typeof entry.excerpt !== 'string' || !entry.excerpt.trim()) return false;
+  if (entry.image !== undefined && (typeof entry.image !== 'string' || !JOURNAL_URL_PATTERN.test(entry.image))) return false;
+  return true;
+}
+
+app.post('/api/save-journal-entries', async (req, res) => {
+  if (!UPDATE_PASSWORD) {
+    return res.status(503).json({ error: 'not configured' });
+  }
+  const { password, entries } = req.body || {};
+  if (password !== UPDATE_PASSWORD) {
+    return res.status(401).json({ error: 'wrong password' });
+  }
+  if (!GITHUB_WRITE_TOKEN) {
+    return res.status(503).json({ error: 'not configured' });
+  }
+  if (!Array.isArray(entries) || !entries.every(isValidJournalEntry)) {
+    return res.status(400).json({ error: 'invalid entries list' });
+  }
+
+  try {
+    await setJournalEntries(GITHUB_WRITE_TOKEN, entries);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('save-journal-entries failed:', err.message);
     res.status(502).json({ error: 'GitHub write failed' });
   }
 });

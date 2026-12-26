@@ -106,10 +106,23 @@ async function addJournalEntry(token, entry) {
   );
 }
 
+// Overwrites src/content/journal.json's whole "entries" list with exactly
+// what's given — used for reordering and deleting (the admin page sends
+// back the full list, already reordered/trimmed, rather than a diff).
+function setJournalEntries(token, entries) {
+  return writeJsonFile(
+    token,
+    'src/content/journal.json',
+    { entries },
+    'Reorder/delete journal entries via /admin',
+  );
+}
+
 module.exports = {
   updateLivetrackFile,
   updateSiteSettingsFile,
   updateRunStatusFile,
   updateTrailCheckpointFile,
   addJournalEntry,
+  setJournalEntries,
 };
