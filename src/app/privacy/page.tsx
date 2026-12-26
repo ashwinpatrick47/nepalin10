@@ -5,6 +5,9 @@ import "./privacy.css";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "What Nepal in 10 collects from visitors, why, and how to have it removed.",
+  // Without its own canonical this page inherited the homepage's from the
+  // root layout, which tells search engines it's a copy of the homepage.
+  alternates: { canonical: "https://www.nepalin10.com/privacy" },
 };
 
 export default function PrivacyPage() {
