@@ -1,9 +1,10 @@
 "use client";
 
-import { ReactLenis, type LenisRef } from "lenis/react";
+import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
 import type Lenis from "lenis";
 import { useReducedMotion } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { isSafari } from "@/lib/isSafari";
 
 // Other components (e.g. Footer's Quick Links) need to drive scroll through
 // this same Lenis instance rather than calling the native window.scrollTo —
@@ -20,10 +21,31 @@ declare global {
 export default function SmoothScroll() {
   const reduceMotion = useReducedMotion();
   const lenisRef = useRef<LenisRef>(null);
+  // Safari caps requestAnimationFrame at 60Hz (even on 120Hz ProMotion
+  // displays) while its own native scrolling runs at the full refresh rate.
+  // Lenis's smoothWheel moves the page from rAF, so in Safari every wheel /
+  // trackpad scroll became a 60fps eased chase of the real input — the
+  // persistent "laggy" feel no amount of paint optimisation fixed. Safari
+  // keeps native scrolling instead; Lenis stays mounted so scrollTo (Footer
+  // links, hash replay), stop/start during the intro and its 'scroll' event
+  // (ManifestoReveal) all still work. Options aren't rendered to the DOM, so
+  // reading the UA in the initializer can't cause a hydration mismatch.
+  const [nativeWheel] = useState(isSafari);
+
+  // ReactLenis creates its instance in its own effect, after this
+  // component's first effects have already run — reading lenisRef there
+  // always got undefined, so window.__lenis was never actually set.
+  // useLenis() re-renders once the root instance exists.
+  const lenis = useLenis();
+  useEffect(() => {
+    window.__lenis = lenis;
+    return () => {
+      if (window.__lenis === lenis) window.__lenis = undefined;
+    };
+  }, [lenis]);
 
   useEffect(() => {
     const root = document.documentElement;
-    window.__lenis = lenisRef.current?.lenis;
 
     // A hash in the URL on first load (e.g. arriving from /shop's "Foundation"
     // link, which points to "/#foundation") would normally be handled by the
@@ -77,7 +99,6 @@ export default function SmoothScroll() {
       window.removeEventListener("hima:intro-complete", finishIntro);
       root.classList.remove("hima-intro");
       root.classList.remove("hima-assets-ready", "hima-reveal");
-      window.__lenis = undefined;
     };
   }, [reduceMotion]);
 
@@ -103,7 +124,7 @@ export default function SmoothScroll() {
         // Only affects desktop wheel input — touch (mobile) already uses
         // native scroll physics by default (syncTouch defaults to false).
         lerp: 0.15,
-        smoothWheel: true,
+        smoothWheel: !nativeWheel,
         wheelMultiplier: 0.9,
         anchors: true,
         stopInertiaOnNavigate: true,
