@@ -1,0 +1,31 @@
+.notfound-page { min-height:100svh; display:flex; flex-direction:column; background:#060908; color:#f5f6f1; }
+
+.notfound-scene { position:relative; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:160px 24px 120px; overflow:hidden; }
+
+.notfound-coords { position:absolute; top:28px; left:50%; transform:translateX(-50%); font-size:11px; font-weight:600; letter-spacing:.3em; text-transform:uppercase; color:rgba(245,246,241,.45); }
+
+/* The route just stops mid-line, same as a GPS trail would if the signal
+   dropped mid-run — the 404 concept, instead of recycling the homepage's
+   mountain parallax hero for a page that isn't the homepage. */
+.notfound-route { position:absolute; top:18%; left:0; width:100%; height:140px; pointer-events:none; }
+.notfound-route path { fill:none; stroke:rgba(245,246,241,.22); stroke-width:2; stroke-dasharray:9 11; stroke-linecap:round; }
+.notfound-pulse-ring { fill:none; stroke:#ff0052; stroke-width:2; transform-box:fill-box; transform-origin:center; animation:notfoundPulse 1.8s ease-out infinite; }
+.notfound-pulse-dot { fill:#ff0052; }
+@keyframes notfoundPulse { 0% { transform:scale(.6); opacity:.9; } 100% { transform:scale(3.2); opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .notfound-pulse-ring { animation:none; opacity:0; } }
+
+.notfound-kicker { position:relative; z-index:1; margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:.3em; text-transform:uppercase; color:#ff0052; }
+
+.notfound-number { position:relative; z-index:1; margin:0; font:700 clamp(96px,18vw,220px)/.85 var(--font-primary); letter-spacing:-.04em; color:#e7edf3; text-shadow:0 10px 44px rgba(8,16,28,.55),0 2px 9px rgba(8,16,28,.5); }
+
+.notfound-heading { position:relative; z-index:1; margin:0 0 16px; font:700 clamp(28px,4vw,44px)/1 var(--font-primary); letter-spacing:-.03em; text-transform:uppercase; color:#f5f6f1; }
+
+.notfound-copy { position:relative; z-index:1; margin:0; max-width:26em; font-size:16px; color:rgba(245,246,241,.72); }
+
+.notfound-cta { margin-top:28px; }
+
+@media (max-width:640px) {
+  .notfound-scene { padding:140px 20px 100px; }
+  .notfound-route { top:14%; height:100px; }
+  .notfound-coords { font-size:9px; letter-spacing:.2em; white-space:nowrap; }
+}
