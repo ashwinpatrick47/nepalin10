@@ -73,24 +73,29 @@ collections:
               - label: Title
                 name: title
                 widget: string
+                required: true
                 hint: "A short headline for the card — the article's own headline works well."
               - label: Date
                 name: date
                 widget: date
                 format: "YYYY-MM-DD"
-                hint: "Used to sort entries, newest first."
+                required: true
+                hint: "Required — entries are sorted by this, newest first. Leaving it empty breaks the sort for everyone, so don't save without it."
               - label: Outlet
                 name: outlet
                 widget: string
+                required: true
                 hint: "Who published it, e.g. \"The Kathmandu Post\"."
               - label: Link
                 name: url
                 widget: string
+                required: true
                 pattern: ['^https://.+', 'Must be a full https:// link']
                 hint: "The original article — this is where the card goes when clicked."
               - label: Excerpt
                 name: excerpt
                 widget: text
+                required: true
                 hint: "One or two sentences shown on the card."
               - label: Photo
                 name: image
