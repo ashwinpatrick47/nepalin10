@@ -708,6 +708,15 @@ async function syncLivetrack() {
     trail.length = 0; // a different session => start a fresh trail
   }
 
+  // Fires the "run started" broadcast the moment a LiveTrack link is
+  // published through Decap, rather than waiting on the bridge to actually
+  // scrape a GPS point — markRunStarted() already guards against firing
+  // more than once (in-memory flag + committed run-status.json), so this
+  // is safe to call on every poll and on every later day's link too.
+  if (url && runStatusLoaded && !runStarted) {
+    markRunStarted();
+  }
+
   // Keep the bridge awake for as long as a session is actually active —
   // this runs on the same interval as this function itself (well under
   // the free tier's 15-minute sleep threshold), so the bridge never goes
