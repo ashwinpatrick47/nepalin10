@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import FloatingNav from "@/components/FloatingNav";
 import Footer from "@/components/Footer";
 import "./not-found.css";
 
@@ -16,8 +15,6 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <main className="notfound-page">
-      <FloatingNav subpage active="" />
-
       <section className="notfound-scene">
         <div className="notfound-coords">27.7172° N / 85.3240° E</div>
 
