@@ -103,7 +103,11 @@ export default async function DonatePage() {
           <SiteImage src="/images/logo/rara.png" alt="" width={88} height={88} />
         </Link>
         <HeroActions donateLabel="Give now" donateHref={DONATE_URL} external />
+        <p className="donate-title-kicker">For {RUN.charity}</p>
         <h1>DONATE</h1>
+        <p className="donate-title-sub">
+          {RUN.distance} across Nepal — {RUN.screeningGoal} children, one goal: {RUN.cause}.
+        </p>
       </section>
 
       <section className="story-content donate-story">

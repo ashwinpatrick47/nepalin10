@@ -23,12 +23,14 @@
 /* Same size/placement as the homepage's own mark (.hero-rara-mark). */
 .donate-title-card-mark { position:absolute; top:20px; left:4vw; z-index:3; display:block; width:88px; opacity:.9; }
 .donate-title-card-mark img { display:block; width:100%; height:auto; }
+.donate-title-kicker { position:relative; z-index:2; margin:0 0 18px; font-size:12px; font-weight:700; letter-spacing:.34em; text-transform:uppercase; color:#ff5a96; }
 /* A soft dark halo sat directly behind the word, not a scrim over the
    whole hero — the word is vertically centred, so it can land on any part
    of the glow's own gradient; keeps it legible wherever that lands without
    dimming the glow everywhere else. */
 .donate-title-card h1 { position:relative; z-index:2; margin:0; text-align:center; font-family:var(--font-primary); font-weight:700; font-size:clamp(90px,16vw,240px); line-height:.86; letter-spacing:-.04em; color:#ff0052; text-shadow:0 0 70px rgba(255,0,82,.4); }
 .donate-title-card h1::before { content:""; position:absolute; z-index:-1; inset:-20% -8%; background:radial-gradient(ellipse at center, rgba(6,9,8,.5) 0%, rgba(6,9,8,.22) 45%, rgba(6,9,8,0) 72%); }
+.donate-title-sub { position:relative; z-index:2; margin:22px 0 0; max-width:30em; text-align:center; font-size:16px; line-height:1.6; color:rgba(245,246,241,.78); }
 /* A stroke-outline "Give now" pill instead of the site's usual filled
    gradient one, so the one button a first-time visitor sees here doesn't
    look identical to every other page's. */
