@@ -241,7 +241,7 @@ export default async function DonatePage() {
           </div>
         </section>
 
-        <DonateFAQ />
+        {/* <DonateFAQ /> */}
 
         <section className="socials-section donate-share">
           <TextStagger as="span" className="narrative-kicker" text="Spread the word" />
